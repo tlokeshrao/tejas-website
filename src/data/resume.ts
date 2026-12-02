@@ -1,6 +1,6 @@
 // Resume content. Edit here; the Resume page renders it.
 
-export interface Job { title: string; location: string; period: string; bullets: string[] }
+export interface Job { title: string; company: string; location: string; period: string; bullets: string[] }
 export interface Project { name: string; stack: string; period: string; bullets: string[] }
 export interface Degree { degree: string; school: string; period: string; extra: string }
 export interface SkillGroup { label: string; items: string[] }
@@ -14,23 +14,23 @@ export const profile = {
 
 export const jobs: Job[] = [
   {
-    title: "Software Engineer", location: "Arlington, VA", period: "Aug 2024 – Present",
+    title: "Software Engineer, Applied AI", company: "Deloitte", location: "Arlington, VA", period: "Aug 2024 – Present",
     bullets: [
-      "Developed an agentic AI platform adopted by 14,000+ users across the organization (>75% adoption); implemented custom MCP, CoT, extended thinking, and context management.",
+      "Developed an agentic AI platform adopted by >75% of a public sector agency (14,000+ users); implemented custom MCP, CoT, extended thinking, and context management.",
       "Led backend dev on a medical reviews app with 5 workflow modules — 40% efficiency gain, 33% backlog reduction.",
       "Engineered RL infrastructure with Gymnasium environments, DQN, and GRPO models for behavior prediction.",
       "Spearheaded 9 technical sessions for 250+ attendees on agent building and platform onboarding.",
     ],
   },
   {
-    title: "Solutions Engineering Intern", location: "Atlanta, GA", period: "Jun–Aug 2023",
+    title: "Solutions Engineering Intern", company: "Deloitte", location: "Atlanta, GA", period: "Jun–Aug 2023",
     bullets: [
-      "Delivered an application integration roadmap for cross-platform data flow.",
+      "Delivered a government application integration roadmap for cross-platform data flow.",
       "Led LLM fine-tuning and evaluation sessions for 50+ engineers.",
     ],
   },
   {
-    title: "Software Engineering Intern", location: "Atlanta, GA", period: "May–Aug 2022",
+    title: "Software Engineering Intern", company: "NCR", location: "Atlanta, GA", period: "May–Aug 2022",
     bullets: [
       "Engineered a PoC migrating Samza to Kafka Streams for real-time POS telemetry.",
       "Identified stream processing bottlenecks and provided pipeline replacement recommendations.",

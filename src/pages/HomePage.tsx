@@ -3,16 +3,14 @@ import BrickStack from "../components/BrickStack";
 import PingPongCard from "../components/PingPongCard";
 import { places } from "../data/places";
 import { extras } from "../data/extras";
-import { jobs } from "../data/resume";
 import { useTitle } from "../useTitle";
 
 export default function HomePage() {
   useTitle();
   const countries = new Set(places.map((p) => p.country)).size;
-  const current = jobs[0];
 
   const tiles = [
-    { to: "/resume", color: "red", title: "Resume", text: `${current.title}. Georgia Tech CS, BS and MS.` },
+    { to: "/resume", color: "red", title: "Resume", text: "Software engineer. Georgia Tech CS, BS and MS." },
     { to: "/travel", color: "blue", title: "Travel", text: `${places.length} places across ${countries} countries and territories.` },
     { to: "/extras", color: "yellow", title: "Extras", text: `${extras.length} side project${extras.length === 1 ? "" : "s"} and counting.` },
   ];
@@ -26,8 +24,7 @@ export default function HomePage() {
             hey, i'm <span className="y">tejas</span><span className="r">.</span>
           </h1>
           <p className="lede">
-            I'm a software engineer who builds AI agents and reinforcement learning tooling. Georgia Tech CS, BS
-            and MS. Off the clock I travel, run a fantasy league, and play ping pong.
+            Software engineer, Georgia Tech alum, and a fan of solving puzzles.
           </p>
           <div className="hero__cta">
             <a className="btn" href="#challenge">Challenge me to ping pong</a>
