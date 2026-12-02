@@ -2,8 +2,10 @@ name: Deploy to Firebase Hosting on merge
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_WEBSITE_47F56 }}
