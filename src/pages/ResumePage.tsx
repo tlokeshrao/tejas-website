@@ -35,9 +35,6 @@ export default function ResumePage() {
         <div>
           <h1>{profile.name}</h1>
           <p className="muted">{profile.location}</p>
-          <p className="resume-head__links">
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-          </p>
         </div>
         <button type="button" className="btn btn--ghost no-print" onClick={() => window.print()}>
           Print or save as PDF

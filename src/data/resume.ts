@@ -8,7 +8,6 @@ export interface SkillGroup { label: string; items: string[] }
 export const profile = {
   name: "Tejas Lokeshrao",
   location: "Arlington, VA",
-  email: "tejaslkr23@gmail.com",
   github: "https://github.com/tlokeshrao",
   linkedin: "https://www.linkedin.com/in/tejaslokeshrao/",
 };
