@@ -42,6 +42,12 @@ export const places: Place[] = [
   { code: "CUZ", name: "Cusco", country: "Peru", lat: -13.54, lng: -71.94 },
   { code: "PTY", name: "Panama City", country: "Panama", lat: 9.07, lng: -79.38 },
   { code: "MEX", name: "Mexico City", country: "Mexico", lat: 19.44, lng: -99.07 },
+  { code: "AUS", name: "Austin", country: "USA", lat: 30.19, lng: -97.67 },
+  { code: "MSY", name: "New Orleans", country: "USA", lat: 29.99, lng: -90.26 },
+  { code: "KEF", name: "Reykjavik", country: "Iceland", lat: 64.15, lng: -21.94 },
+  { code: "KIX", name: "Osaka", country: "Japan", lat: 34.69, lng: 135.5 },
+  { code: "NRA", name: "Nara", country: "Japan", lat: 34.69, lng: 135.8 },
+  { code: "UKY", name: "Kyoto", country: "Japan", lat: 35.01, lng: 135.77 },
 ];
 
 // Photos are discovered by folder name (the place code).
