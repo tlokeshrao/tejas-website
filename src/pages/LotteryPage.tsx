@@ -5,8 +5,10 @@ import { useTitle } from "../useTitle";
 interface Contestant { name: string; percent: number; color: string; message: string }
 interface Winner { name: string; color: string; message: string }
 
-// Wheel slice colors, in contestant order.
-const WHEEL = ["#2a2626", "#795454", "#d51d1d", "#78085f", "#742400", "#648a91", "#999999", "#6b0a0a", "#f47400", "#000000", "#152439", "#2f8d40"];
+// Wheel slice colors, in contestant order: brick colors, each one unique because the
+// winner is read from the pixel color under the pointer.
+const WHEEL = ["#c91a09", "#0055bf", "#f2cd37", "#237841", "#fe8a18", "#81007b", "#36aebf", "#720e0f", "#a5ca18", "#0a3463", "#e4cd9e", "#6c6e68"];
+const TOTAL_PICKS = 12;
 
 const INITIAL_CONTESTANTS: Contestant[] = [
   { name: "Grosgab", percent: 17.3, color: WHEEL[0], message: "Anything has to be better than 2024 right?" },
@@ -25,30 +27,44 @@ const INITIAL_CONTESTANTS: Contestant[] = [
 
 const toHex = (rgb: [number, number, number]) => `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 
+// Dark text on light bricks, white on dark ones. Neither color is in WHEEL.
+const textOn = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return lum > 150 ? "#1d1c19" : "#ffffff";
+};
+
+const WHEEL_SIZE = 420;
+
 export default function LotteryPage() {
   useTitle("Draft lottery");
   const [contestants, setContestants] = useState<Contestant[]>(INITIAL_CONTESTANTS);
   const [winner, setWinner] = useState<Winner | null>(null);
   const [winners, setWinners] = useState<{ name: string; color: string }[]>([]);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [remainingSpins, setRemainingSpins] = useState(12);
+  const [remainingSpins, setRemainingSpins] = useState(TOTAL_PICKS);
   const [rotation, setRotation] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const totalChance = useMemo(() => contestants.reduce((s, c) => s + c.percent, 0), [contestants]);
+  const topChance = useMemo(() => Math.max(1, ...contestants.map((c) => c.percent)), [contestants]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const size = 420;
-    canvas.width = size;
-    canvas.height = size;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = WHEEL_SIZE;
+    if (canvas.width !== size * dpr) {
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+    }
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const radius = size / 2;
-    let start = 0;
+    let start = -Math.PI / 2;
     ctx.clearRect(0, 0, size, size);
     ctx.save();
     ctx.translate(radius, radius);
@@ -63,24 +79,26 @@ export default function LotteryPage() {
       ctx.arc(radius, radius, radius, start, start + slice);
       ctx.closePath();
       ctx.fill();
-
-      ctx.save();
-      ctx.translate(radius, radius);
-      ctx.rotate(start + slice / 2);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "16px Arial";
-      if (ctx.measureText(c.name).width < radius - 36) {
-        ctx.fillText(c.name, radius - 12, 4);
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(radius - 10, 0);
-        ctx.lineTo(radius - 28, -10);
-        ctx.lineTo(radius - 28, 10);
-        ctx.closePath();
-        ctx.fill();
+      if (contestants.length > 1) {
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
-      ctx.restore();
+
+      // Only label slices wide enough to hold the name, and keep labels upright on the left half.
+      if (slice * (radius - 24) > 16) {
+        const mid = start + slice / 2;
+        const flip = Math.cos(mid + (rotation * Math.PI) / 180) < 0;
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(flip ? mid + Math.PI : mid);
+        ctx.textAlign = flip ? "left" : "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = textOn(c.color);
+        ctx.font = "700 15px 'DM Sans', system-ui, sans-serif";
+        ctx.fillText(c.name, flip ? -(radius - 18) : radius - 18, 0);
+        ctx.restore();
+      }
       start += slice;
     });
     ctx.restore();
@@ -100,7 +118,7 @@ export default function LotteryPage() {
     const ctx = canvas?.getContext("2d", { willReadFrequently: true });
     if (!canvas || !ctx) return null;
     const x = Math.floor(canvas.width / 2);
-    for (let y = 31; y < canvas.height; y += 1) {
+    for (let y = 2; y < canvas.height; y += 1) {
       const px = ctx.getImageData(x, y, 1, 1).data;
       const hex = toHex([px[0], px[1], px[2]]);
       const hit = contestants.find((c) => c.color.toLowerCase() === hex.toLowerCase());
@@ -144,7 +162,7 @@ export default function LotteryPage() {
     setWinner(null);
     setWinners([]);
     setIsSpinning(false);
-    setRemainingSpins(12);
+    setRemainingSpins(TOTAL_PICKS);
     setRotation(0);
     setShowModal(false);
   };
@@ -154,58 +172,96 @@ export default function LotteryPage() {
     if (winner) removeContestant(winner.name);
   };
 
+  useEffect(() => {
+    if (!showModal) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeModal();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const done = remainingSpins <= 0;
+  const pickNumber = TOTAL_PICKS - remainingSpins + 1;
+
   return (
-    <main className="wrap page">
+    <main className="wrap page lotto-page">
       <header className="page-head page-head--row">
         <div>
           <p className="eyebrow"><Link to="/extras">Extras</Link> / <Link to="/extras/fantasy">Fantasy Football</Link> / Lottery</p>
-          <h1>Welcome to the 2026 Fantasy Draft</h1>
+          <h1>Draft lottery</h1>
+          <p className="lede">Twelve spins set the draft order. Each winner comes off the wheel, and everyone else's odds go up.</p>
         </div>
-        <button type="button" className="btn btn--ghost" onClick={resetWheel}>Reset draft</button>
+        <button type="button" className="btn btn--ghost" onClick={resetWheel} disabled={isSpinning}>Start over</button>
       </header>
 
       <div className="lottery">
-        <section className="card">
-          <h2 className="h3">Remaining contestants</h2>
-          <ul className="plain">
-            {contestants.map((c) => (
-              <li key={c.name}>{c.name} <span className="muted">· {c.percent.toFixed(1)}% chance</span></li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="lottery__wheel">
-          <div className="wheel">
+        <section className="lottery__stage" aria-label="Wheel">
+          <div className={`wheel${isSpinning ? " is-spinning" : ""}`}>
+            <div className="wheel__pointer" aria-hidden="true" />
             <canvas ref={canvasRef} aria-label="Lottery wheel" />
-            <div className="wheel__pointer" />
+            <div className="wheel__hub" aria-hidden="true"><span /></div>
           </div>
-          <button type="button" className="btn" onClick={spinWheel} disabled={isSpinning || remainingSpins <= 0}>
-            {remainingSpins <= 0 ? "Draft complete" : isSpinning ? "Spinning…" : "Spin the wheel"}
+          <p className="lottery__status" aria-live="polite">
+            {done ? "All twelve picks are in." : isSpinning ? `Spinning for pick ${pickNumber}…` : `Up next: pick ${pickNumber} of ${TOTAL_PICKS}`}
+          </p>
+          <button type="button" className="btn btn--big" onClick={spinWheel} disabled={isSpinning || done || contestants.length === 0}>
+            {done ? "Draft order set" : isSpinning ? "Spinning…" : "Spin the wheel"}
           </button>
-          <p className="muted">Spins remaining: {remainingSpins}</p>
         </section>
 
-        <section className="card">
+        <section className="card lottery__board">
           <h2 className="h3">Draft order</h2>
-          <ol className="plain order">
-            {winners.length ? (
-              winners.map((p, i) => (
-                <li key={`${p.name}-${i}`}><span className="order__n">{i + 1}</span>{p.name}</li>
-              ))
-            ) : (
-              <li className="muted">Lottery not started yet</li>
-            )}
+          <ol className="slots">
+            {Array.from({ length: TOTAL_PICKS }, (_, i) => {
+              const p = winners[i];
+              const next = !p && i === winners.length && !done;
+              return (
+                <li key={i} className={`slot${p ? " is-filled" : ""}${next ? " is-next" : ""}`}>
+                  <span className="slot__n">{i + 1}</span>
+                  {p ? (
+                    <>
+                      <span className="swatch" style={{ background: p.color }} />
+                      <span className="slot__name">{p.name}</span>
+                    </>
+                  ) : (
+                    <span className="slot__empty">{next ? (isSpinning ? "On the clock…" : "Next up") : "Open"}</span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
+        </section>
+
+        <section className="card lottery__odds">
+          <h2 className="h3">Still on the wheel <span className="count">{contestants.length}</span></h2>
+          {contestants.length ? (
+            <ul className="odds">
+              {contestants.map((c) => (
+                <li key={c.name} className="odds__row">
+                  <span className="swatch" style={{ background: c.color }} />
+                  <span className="odds__name">{c.name}</span>
+                  <span className="odds__pct">{c.percent.toFixed(1)}%</span>
+                  <span className="odds__bar" aria-hidden="true">
+                    <i style={{ width: `${(c.percent / topChance) * 100}%`, background: c.color }} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Everyone has a pick. Good luck this season.</p>
+          )}
         </section>
       </div>
 
       {showModal && winner && (
         <div className="modal" onClick={closeModal} role="dialog" aria-modal="true" aria-label="Winner">
           <div className="card modal__box" onClick={(e) => e.stopPropagation()}>
-            <p className="eyebrow">The winner is…</p>
-            <div className="modal__name" style={{ color: winner.color === "#000000" ? "var(--fg)" : winner.color }}>{winner.name}</div>
-            <p>{winner.message}</p>
-            <button type="button" className="btn" onClick={closeModal} autoFocus>Close</button>
+            <div className="modal__brick" style={{ background: winner.color }} aria-hidden="true">
+              <span /><span />
+            </div>
+            <p className="eyebrow">Pick {winners.length}</p>
+            <div className="modal__name">{winner.name}</div>
+            <p className="modal__msg">“{winner.message}”</p>
+            <button type="button" className="btn" onClick={closeModal} autoFocus>Lock it in</button>
           </div>
         </div>
       )}
