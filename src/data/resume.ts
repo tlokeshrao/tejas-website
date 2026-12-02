@@ -14,9 +14,8 @@ export const profile = {
 
 export const jobs: Job[] = [
   {
-    // TODO(Tejas): bullets are a placeholder. Replace with real ones.
     title: "Software Development Engineer", company: "AWS", location: "Arlington, VA", period: "Nov 2026 – Present",
-    bullets: ["Supporting Kiro. More details coming soon."],
+    bullets: [],
   },
   {
     title: "Software Engineer II", company: "Deloitte", location: "Arlington, VA", period: "Aug 2024 – Oct 2026",
@@ -63,8 +62,8 @@ export const education: Degree[] = [
   {
     degree: "B.S. and M.S. in Computer Science", school: "Georgia Institute of Technology", period: "Aug 2020 – May 2024",
     bullets: [
-      "M.S. specialization: Machine Learning. Faculty Honors.",
-      "Teaching assistant for Computing, Society, and Professionalism (computer ethics).",
+      "M.S. specialization: Machine Learning.",
+      "Teaching assistant for Computing, Society, and Professionalism.",
     ],
   },
 ];

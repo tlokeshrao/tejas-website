@@ -26,7 +26,7 @@ const INITIAL_CONTESTANTS: Contestant[] = [
 const toHex = (rgb: [number, number, number]) => `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 
 export default function LotteryPage() {
-  useTitle("Fantasy lottery");
+  useTitle("Draft lottery");
   const [contestants, setContestants] = useState<Contestant[]>(INITIAL_CONTESTANTS);
   const [winner, setWinner] = useState<Winner | null>(null);
   const [winners, setWinners] = useState<{ name: string; color: string }[]>([]);
@@ -158,7 +158,7 @@ export default function LotteryPage() {
     <main className="wrap page">
       <header className="page-head page-head--row">
         <div>
-          <p className="eyebrow"><Link to="/extras">Extras</Link> / Fantasy</p>
+          <p className="eyebrow"><Link to="/extras">Extras</Link> / <Link to="/extras/fantasy">Fantasy Football</Link> / Lottery</p>
           <h1>Welcome to the 2026 Fantasy Draft</h1>
         </div>
         <button type="button" className="btn btn--ghost" onClick={resetWheel}>Reset draft</button>

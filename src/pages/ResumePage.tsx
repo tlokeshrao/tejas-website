@@ -38,7 +38,7 @@ export default function ResumePage() {
 
       <Section title="Experience">
         {jobs.map((j) => (
-          <Item key={j.title + j.period} heading={j.title} sub={j.location ? `${j.company} · ${j.location}` : j.company} period={j.period} bullets={j.bullets} />
+          <Item key={j.title + j.period} heading={j.title} sub={j.location ? `${j.company} · ${j.location}` : j.company} period={j.period} bullets={j.bullets.length ? j.bullets : undefined} />
         ))}
       </Section>
       <Section title="Projects">

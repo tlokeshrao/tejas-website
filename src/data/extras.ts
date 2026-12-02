@@ -11,8 +11,8 @@ export interface Extra {
 
 export const extras: Extra[] = [
   {
-    title: "Fantasy football lottery",
-    blurb: "The draft-order countdown and the spin-the-wheel lottery for the league.",
+    title: "Fantasy Football",
+    blurb: "The league page, with the draft lottery inside.",
     to: "/extras/fantasy",
     status: "live",
     color: "blue",

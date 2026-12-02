@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTitle } from "../useTitle";
 
-// When the lottery opens. Change this each season.
+// When the draft lottery opens. Change this each season.
 const TARGET_DATE = new Date("2026-07-18T21:00:00-05:00");
 
 function parts(ms: number) {
@@ -16,7 +16,7 @@ function parts(ms: number) {
 }
 
 export default function FantasyPage() {
-  useTitle("Fantasy lottery");
+  useTitle("Fantasy Football");
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -26,26 +26,41 @@ export default function FantasyPage() {
 
   const remaining = TARGET_DATE.getTime() - now;
   const open = remaining <= 0;
-  if (open) return <Navigate to="/extras/fantasy/lottery" replace />;
 
   return (
     <main className="wrap page page--narrow">
       <header className="page-head">
-        <p className="eyebrow"><Link to="/extras">Extras</Link> / Fantasy</p>
-        <h1>Fantasy football lottery</h1>
-        <p className="lede">Countdown to the draft-order lottery.</p>
+        <p className="eyebrow"><Link to="/extras">Extras</Link> / Fantasy Football</p>
+        <h1>Fantasy Football</h1>
+        <p className="lede">The league's home on my site.</p>
       </header>
-      <div className="countdown" role="timer" aria-live="off">
-        {parts(remaining).map((u) => (
-          <div className="card countdown__unit" key={u.label}>
-            <div className="countdown__num">{String(u.value).padStart(2, "0")}</div>
-            <div className="countdown__label">{u.label}</div>
+
+      {!open && (
+        <div className="countdown" role="timer" aria-live="off">
+          {parts(remaining).map((u) => (
+            <div className="card countdown__unit" key={u.label}>
+              <div className="countdown__num">{String(u.value).padStart(2, "0")}</div>
+              <div className="countdown__label">{u.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="extras">
+        {open ? (
+          <Link className="card extra extra--blue" to="/extras/fantasy/lottery">
+            <span className="tag">open</span>
+            <h2>Draft lottery</h2>
+            <p className="muted">Spin the wheel to set the draft order.</p>
+          </Link>
+        ) : (
+          <div className="card extra extra--blue">
+            <span className="tag">opens when the countdown ends</span>
+            <h2>Draft lottery</h2>
+            <p className="muted">Spin the wheel to set the draft order.</p>
           </div>
-        ))}
+        )}
       </div>
-      <p>
-        <button className="btn" disabled>Go to the lottery</button>
-      </p>
     </main>
   );
 }
