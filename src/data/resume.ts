@@ -1,6 +1,6 @@
 // Resume content. Edit here; the Resume page renders it.
 
-export interface Job { title: string; company: string; location: string; period: string; bullets: string[] }
+export interface Job { title: string; company: string; location?: string; period: string; bullets: string[] }
 export interface Project { name: string; stack: string; period: string; bullets: string[] }
 export interface Degree { degree: string; school: string; period: string; extra: string }
 export interface SkillGroup { label: string; items: string[] }
@@ -14,7 +14,12 @@ export const profile = {
 
 export const jobs: Job[] = [
   {
-    title: "Software Engineer, Applied AI", company: "Deloitte", location: "Arlington, VA", period: "Aug 2024 – Present",
+    // TODO(Tejas): placeholder. Fill in the real title, start date, location and bullets.
+    title: "Software Engineer", company: "AWS", period: "Oct 2026 – Present",
+    bullets: ["Supporting Kiro. More details coming soon."],
+  },
+  {
+    title: "Software Engineer, Applied AI", company: "Deloitte", location: "Arlington, VA", period: "Aug 2024 – Oct 2026",
     bullets: [
       "Developed an agentic AI platform adopted by >75% of a public sector agency (14,000+ users); implemented custom MCP, CoT, extended thinking, and context management.",
       "Led backend dev on a medical reviews app with 5 workflow modules — 40% efficiency gain, 33% backlog reduction.",
