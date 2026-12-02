@@ -8,7 +8,7 @@
     "start": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "spotify": "node spotify/dev-server.js"
+    "spotify": "node functions/dev-server.js"
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",

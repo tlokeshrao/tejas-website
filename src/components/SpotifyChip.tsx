@@ -3,9 +3,7 @@ import { useEffect, useState } from "react";
 interface Track { name: string; artist: string; img: string | null; url: string | null }
 interface NowPlaying { isPlaying: boolean; track: Track | null; playedAt: string | null }
 
-// Where the Cloudflare Worker lives. Set VITE_SPOTIFY_ENDPOINT in .env.production after deploying it.
-// In dev it falls back to the local stand-in (npm run spotify). When neither is set the chip stays hidden.
-const ENDPOINT: string = import.meta.env.VITE_SPOTIFY_ENDPOINT || (import.meta.env.DEV ? "/api/spotify-now" : "");
+const ENDPOINT = "/api/spotify-now";
 const REFRESH_MS = 60_000;
 
 function ago(iso: string | null): string {
@@ -23,7 +21,6 @@ export default function SpotifyChip() {
   const [data, setData] = useState<NowPlaying | null>(null);
 
   useEffect(() => {
-    if (!ENDPOINT) return;
     let alive = true;
     const load = async () => {
       try {

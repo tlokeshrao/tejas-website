@@ -1,10 +1,10 @@
 // One-time helper: sign in to Spotify as Tejas and save a refresh token.
-// Run with: node spotify/get-refresh-token.js
-// Needs SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in spotify/.env.local, and
+// Run with: node functions/get-refresh-token.js
+// Needs SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in functions/.env.local, and
 // http://127.0.0.1:8888/callback added as a Redirect URI in the Spotify app.
-import http from "node:http";
-import crypto from "node:crypto";
-import { readEnv, writeEnvValue, ENV_PATH } from "./env.js";
+const http = require("http");
+const crypto = require("crypto");
+const { readEnv, writeEnvValue, ENV_PATH } = require("./env");
 
 const REDIRECT_URI = "http://127.0.0.1:8888/callback";
 const SCOPES = "user-read-currently-playing user-read-recently-played";
@@ -31,7 +31,7 @@ const server = http.createServer(async (req, res) => {
   const tokenRes = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: {
-      Authorization: "Basic " + btoa(`${clientId}:${clientSecret}`),
+      Authorization: "Basic " + Buffer.from(`${clientId}:${clientSecret}`).toString("base64"),
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: new URLSearchParams({ grant_type: "authorization_code", code: url.searchParams.get("code"), redirect_uri: REDIRECT_URI }),
