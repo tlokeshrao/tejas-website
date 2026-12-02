@@ -1,14 +1,14 @@
-// Local stand-in for the deployed function, so `npm start` can show real data.
-// Run with: node functions/dev-server.js   (serves http://localhost:5050/spotify-now)
-const http = require("http");
-const { getNowPlaying } = require("./spotify");
-const { readEnv, ENV_PATH } = require("./env");
+// Local stand-in for the deployed Worker, so `npm run dev` can show real data.
+// Run with: npm run spotify   (serves http://localhost:5050/spotify-now)
+import http from "node:http";
+import { getNowPlaying } from "./lib.js";
+import { readEnv, ENV_PATH } from "./env.js";
 
 const PORT = 5050;
 const env = readEnv();
 const missing = ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET", "SPOTIFY_REFRESH_TOKEN"].filter((k) => !env[k]);
 if (missing.length) {
-  console.error(`Missing ${missing.join(", ")} in ${ENV_PATH}. See functions/README.md.`);
+  console.error(`Missing ${missing.join(", ")} in ${ENV_PATH}. See spotify/README.md.`);
   process.exit(1);
 }
 

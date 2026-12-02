@@ -1,0 +1,8 @@
+name = "spotify-now"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Secrets are not stored here. Set them with:
+#   npx wrangler secret put SPOTIFY_CLIENT_ID
+#   npx wrangler secret put SPOTIFY_CLIENT_SECRET
+#   npx wrangler secret put SPOTIFY_REFRESH_TOKEN

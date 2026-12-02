@@ -8,13 +8,6 @@
     ],
     "rewrites": [
       {
-        "source": "/api/spotify-now",
-        "function": {
-          "functionId": "spotifyNow",
-          "region": "us-central1"
-        }
-      },
-      {
         "source": "**",
         "destination": "/index.html"
       }
@@ -30,11 +23,5 @@
         ]
       }
     ]
-  },
-  "functions": [
-    {
-      "source": "functions",
-      "codebase": "default"
-    }
-  ]
+  }
 }

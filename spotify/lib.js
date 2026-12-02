@@ -1,5 +1,5 @@
-// Shared Spotify logic used by the deployed Firebase Function (index.js)
-// and the local dev server (dev-server.js). No dependencies: uses Node's fetch.
+// Spotify "now playing" logic, shared by the Cloudflare Worker (worker.js) and the local
+// dev server (dev-server.js). No dependencies: uses fetch and btoa, which both runtimes have.
 
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const API = "https://api.spotify.com/v1/me/player";
@@ -13,13 +13,13 @@ async function getAccessToken({ clientId, clientSecret, refreshToken }) {
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: {
-      Authorization: "Basic " + Buffer.from(`${clientId}:${clientSecret}`).toString("base64"),
+      Authorization: "Basic " + btoa(`${clientId}:${clientSecret}`),
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken }),
   });
   if (!res.ok) {
-    throw new Error(`Spotify token refresh failed (${res.status}): ${await res.text()}`);
+    throw new Error(`Spotify token refresh failed (${res.status})`);
   }
   const data = await res.json();
   cachedToken = { value: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
@@ -38,8 +38,8 @@ function formatItem(item) {
   };
 }
 
-// Returns { isPlaying, track, playedAt } or { isPlaying: false, track: null }.
-async function getNowPlaying(creds) {
+// Returns { isPlaying, track, playedAt } or { isPlaying: false, track: null, playedAt: null }.
+export async function getNowPlaying(creds) {
   const token = await getAccessToken(creds);
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -62,5 +62,3 @@ async function getNowPlaying(creds) {
   if (!last) return { isPlaying: false, track: null, playedAt: null };
   return { isPlaying: false, track: formatItem(last.track), playedAt: last.played_at };
 }
-
-module.exports = { getNowPlaying };

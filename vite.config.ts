@@ -1,8 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// In dev, /api/spotify-now is proxied to the local stand-in (npm run spotify).
-// In production, firebase.json rewrites the same path to the Cloud Function.
+// In dev, /api/spotify-now is proxied to the local stand-in (npm run spotify). In production the chip calls the Cloudflare Worker at VITE_SPOTIFY_ENDPOINT.
 export default defineConfig({
   plugins: [react()],
   server: {

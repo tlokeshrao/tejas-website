@@ -72,3 +72,7 @@ node_modules/
 
 # Local scratch
 *.local
+
+# Cloudflare Worker local files
+.wrangler/
+.dev.vars
