@@ -91,6 +91,8 @@ ul, ol { padding-left: 1.2rem; }
   display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
   background: transparent; color: var(--muted); border: 1px solid var(--line); cursor: pointer; font-size: 20px; line-height: 1;
 }
+.social { display: flex; gap: 8px; }
+a.icon-btn { text-decoration: none; }
 .icon-btn:hover { color: var(--fg); background: var(--surface); }
 
 /* Spotify chip */

@@ -1,6 +1,7 @@
 import { NavLink, Link } from "react-router-dom";
 import SpotifyChip from "./SpotifyChip";
 import ThemeToggle from "./ThemeToggle";
+import SocialLinks from "./SocialLinks";
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -25,6 +26,7 @@ export default function Header() {
         </nav>
         <div className="header__right">
           <SpotifyChip />
+          <SocialLinks />
           <ThemeToggle />
         </div>
       </div>
