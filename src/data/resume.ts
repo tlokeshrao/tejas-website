@@ -10,8 +10,7 @@ export const profile = {
   location: "Arlington, VA",
   email: "tejaslkr23@gmail.com",
   github: "https://github.com/tlokeshrao",
-  // TODO(Tejas): paste your LinkedIn profile URL here. The header icon appears once this is set.
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/tejaslokeshrao/",
 };
 
 export const jobs: Job[] = [
