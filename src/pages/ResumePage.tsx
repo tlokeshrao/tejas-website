@@ -37,7 +37,6 @@ export default function ResumePage() {
           <p className="muted">{profile.location}</p>
           <p className="resume-head__links">
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer">github.com/tlokeshrao</a>
           </p>
         </div>
         <button type="button" className="btn btn--ghost no-print" onClick={() => window.print()}>
