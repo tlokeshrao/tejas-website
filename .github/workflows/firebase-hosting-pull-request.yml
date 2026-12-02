@@ -1,0 +1,29 @@
+name: Preview on Firebase Hosting for pull requests
+on: pull_request
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+jobs:
+  preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_WEBSITE_47F56 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Skip deploy (secret not set)
+        if: ${{ env.FIREBASE_SA == '' }}
+        run: echo "::notice::Skipping the Firebase deploy because the FIREBASE_SERVICE_ACCOUNT_MY_WEBSITE_47F56 secret is not set. The build above still ran."
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: ${{ env.FIREBASE_SA != '' }}
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_WEBSITE_47F56 }}
+          projectId: my-website-47f56

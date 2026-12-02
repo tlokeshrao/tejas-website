@@ -1,0 +1,46 @@
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import HomePage from "./pages/HomePage";
+import ResumePage from "./pages/ResumePage";
+import TravelPage from "./pages/TravelPage";
+import ExtrasPage from "./pages/ExtrasPage";
+import FantasyPage from "./pages/FantasyPage";
+import LotteryPage from "./pages/LotteryPage";
+import NotFoundPage from "./pages/NotFoundPage";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      <ScrollToTop />
+      <Header />
+      <div id="main">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/resume" element={<ResumePage />} />
+          <Route path="/travel" element={<TravelPage />} />
+          <Route path="/extras" element={<ExtrasPage />} />
+          <Route path="/extras/fantasy" element={<FantasyPage />} />
+          <Route path="/extras/fantasy/lottery" element={<LotteryPage />} />
+          {/* Old routes from the previous site */}
+          <Route path="/things" element={<Navigate to="/extras" replace />} />
+          <Route path="/now" element={<Navigate to="/" replace />} />
+          <Route path="/fantasy" element={<Navigate to="/extras/fantasy" replace />} />
+          <Route path="/fantasy/lottery" element={<Navigate to="/extras/fantasy/lottery" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </div>
+      <Footer />
+    </>
+  );
+}
