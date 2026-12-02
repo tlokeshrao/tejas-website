@@ -12,7 +12,7 @@ export default function HomePage() {
   const current = jobs[0];
 
   const tiles = [
-    { to: "/resume", color: "red", title: "Resume", text: `${current.title} at ${current.company}, Georgia Tech CS.` },
+    { to: "/resume", color: "red", title: "Resume", text: `${current.title}. Georgia Tech CS, BS and MS.` },
     { to: "/travel", color: "blue", title: "Travel", text: `${places.length} places across ${countries} countries and territories.` },
     { to: "/extras", color: "yellow", title: "Extras", text: `${extras.length} side project${extras.length === 1 ? "" : "s"} and counting.` },
   ];
@@ -26,9 +26,8 @@ export default function HomePage() {
             hey, i'm <span className="y">tejas</span><span className="r">.</span>
           </h1>
           <p className="lede">
-            I'm an applied AI engineer at Deloitte, building agents and reinforcement learning tooling for the
-            public sector. Georgia Tech CS, BS and MS. Off the clock I travel, run a fantasy league, and play
-            ping pong.
+            I'm a software engineer who builds AI agents and reinforcement learning tooling. Georgia Tech CS, BS
+            and MS. Off the clock I travel, run a fantasy league, and play ping pong.
           </p>
           <div className="hero__cta">
             <a className="btn" href="#challenge">Challenge me to ping pong</a>
