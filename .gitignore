@@ -78,3 +78,7 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Spotify function secrets (local only)
+functions/.env.local
+functions/.secret.local
