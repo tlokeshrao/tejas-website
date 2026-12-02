@@ -8,7 +8,7 @@ export default function ExtrasPage() {
     <main className="wrap page">
       <header className="page-head">
         <h1>Extras</h1>
-        <p className="lede">Side projects, experiments and other things that don't fit anywhere else.</p>
+        <p className="lede">Things I'm building, experiments, and other stuff that doesn't fit anywhere else.</p>
       </header>
       <div className="extras">
         {extras.map((e) => {

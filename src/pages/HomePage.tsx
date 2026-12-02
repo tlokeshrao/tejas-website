@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import BrickStack from "../components/BrickStack";
 import PingPongCard from "../components/PingPongCard";
 import { places } from "../data/places";
-import { extras } from "../data/extras";
 import { useTitle } from "../useTitle";
 
 export default function HomePage() {
@@ -12,7 +11,7 @@ export default function HomePage() {
   const tiles = [
     { to: "/resume", color: "red", title: "Resume", text: "Software engineer. Georgia Tech CS, BS and MS." },
     { to: "/travel", color: "blue", title: "Travel", text: `${places.length} places across ${countries} countries and territories.` },
-    { to: "/extras", color: "yellow", title: "Extras", text: `${extras.length} side project${extras.length === 1 ? "" : "s"} and counting.` },
+    { to: "/extras", color: "yellow", title: "Extras", text: "Things I'm building, and more on the way." },
   ];
 
   return (
