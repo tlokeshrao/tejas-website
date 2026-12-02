@@ -61,17 +61,10 @@ export const projects: Project[] = [
 
 export const education: Degree[] = [
   {
-    degree: "MS Computer Science, Machine Learning", school: "Georgia Institute of Technology", period: "Aug 2023 – May 2024",
+    degree: "B.S. and M.S. in Computer Science", school: "Georgia Institute of Technology", period: "Aug 2020 – May 2024",
     bullets: [
-      "Graduate Teaching Assistant: Computing, Society, and Professionalism",
-      "Coursework: Deep Reinforcement Learning, Computer Vision, Game AI, Intro to Information Security",
-    ],
-  },
-  {
-    degree: "BS Computer Science", school: "Georgia Institute of Technology", period: "Aug 2020 – May 2023",
-    bullets: [
-      "Achievements: Faculty Honors",
-      "Coursework: Data Structures and Algorithms, Systems and Networks, Natural Language Processing, Machine Learning, Intro to AI, Design and Algorithms",
+      "M.S. specialization: Machine Learning. Faculty Honors.",
+      "Teaching assistant for Computing, Society, and Professionalism (computer ethics).",
     ],
   },
 ];
