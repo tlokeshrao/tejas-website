@@ -14,8 +14,8 @@ export const profile = {
 
 export const jobs: Job[] = [
   {
-    // TODO(Tejas): placeholder. Fill in the real title, start date, location and bullets.
-    title: "Software Engineer", company: "AWS", period: "Oct 2026 – Present",
+    // TODO(Tejas): placeholder. Fill in the real title, location and bullets.
+    title: "Software Engineer", company: "AWS", period: "Nov 2026 – Present",
     bullets: ["Supporting Kiro. More details coming soon."],
   },
   {
