@@ -43,10 +43,8 @@ export const places: Place[] = [
   { code: "UKY", name: "Kyoto", country: "Japan", lat: 35.01, lng: 135.77 },
   { code: "KIX", name: "Osaka", country: "Japan", lat: 34.69, lng: 135.5 },
   { code: "NRA", name: "Nara", country: "Japan", lat: 34.69, lng: 135.8 },
-  { code: "SAL", name: "San Salvador", country: "El Salvador", lat: 13.44, lng: -89.06 },
   { code: "LIM", name: "Lima", country: "Peru", lat: -12.02, lng: -77.11 },
   { code: "CUZ", name: "Cusco", country: "Peru", lat: -13.54, lng: -71.94 },
-  { code: "PTY", name: "Panama City", country: "Panama", lat: 9.07, lng: -79.38 },
   { code: "MEX", name: "Mexico City", country: "Mexico", lat: 19.44, lng: -99.07 },
 ];
 
