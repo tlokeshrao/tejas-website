@@ -5,7 +5,7 @@ React + TypeScript + Vite, hosted on Firebase Hosting (project `my-website-47f56
 
 ## Run it locally
 
-Needs Node 20 or newer.
+Needs Node 22.12 or newer (`.nvmrc` is set, so `nvm use` works).
 
 ```bash
 git pull
