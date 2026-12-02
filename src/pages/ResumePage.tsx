@@ -54,7 +54,7 @@ export default function ResumePage() {
         {projects.map((p) => <Item key={p.name} heading={p.name} sub={p.stack} period={p.period} bullets={p.bullets} />)}
       </Section>
       <Section title="Education">
-        {education.map((e) => <Item key={e.degree} heading={e.degree} sub={e.school} period={e.period} extra={e.extra} />)}
+        {education.map((e) => <Item key={e.degree} heading={e.degree} sub={e.school} period={e.period} bullets={e.bullets} />)}
       </Section>
       <Section title="Skills">
         <div className="skills">
