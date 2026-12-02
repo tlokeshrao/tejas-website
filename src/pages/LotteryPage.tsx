@@ -158,7 +158,7 @@ export default function LotteryPage() {
     <main className="wrap page">
       <header className="page-head page-head--row">
         <div>
-          <p className="eyebrow"><Link to="/extras/fantasy">Fantasy</Link> / Lottery</p>
+          <p className="eyebrow"><Link to="/extras">Extras</Link> / Fantasy</p>
           <h1>Welcome to the 2026 Fantasy Draft</h1>
         </div>
         <button type="button" className="btn btn--ghost" onClick={resetWheel}>Reset draft</button>

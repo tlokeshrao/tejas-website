@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useTitle } from "../useTitle";
 
 // When the lottery opens. Change this each season.
@@ -26,13 +26,14 @@ export default function FantasyPage() {
 
   const remaining = TARGET_DATE.getTime() - now;
   const open = remaining <= 0;
+  if (open) return <Navigate to="/extras/fantasy/lottery" replace />;
 
   return (
     <main className="wrap page page--narrow">
       <header className="page-head">
         <p className="eyebrow"><Link to="/extras">Extras</Link> / Fantasy</p>
         <h1>Fantasy football lottery</h1>
-        <p className="lede">{open ? "The draft lottery is open." : "Countdown to the draft-order lottery."}</p>
+        <p className="lede">Countdown to the draft-order lottery.</p>
       </header>
       <div className="countdown" role="timer" aria-live="off">
         {parts(remaining).map((u) => (
@@ -43,11 +44,7 @@ export default function FantasyPage() {
         ))}
       </div>
       <p>
-        {open ? (
-          <Link className="btn" to="/extras/fantasy/lottery">Go to the lottery</Link>
-        ) : (
-          <button className="btn" disabled>Go to the lottery</button>
-        )}
+        <button className="btn" disabled>Go to the lottery</button>
       </p>
     </main>
   );

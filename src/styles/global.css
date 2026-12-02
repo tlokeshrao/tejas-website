@@ -114,8 +114,8 @@ a.spotify:hover { border-color: var(--green); }
   .header { height: auto; }
   .header__inner { flex-wrap: wrap; padding-block: 8px; row-gap: 4px; }
   .nav { order: 3; flex: 1 0 100%; }
-  .header__right { margin-left: auto; }
-  .spotify { max-width: 190px; }
+  .header__right { flex: 1 1 0; justify-content: flex-end; }
+  .spotify { max-width: none; flex: 0 1 auto; }
   :root { --header-h: 96px; }
 }
 
@@ -176,7 +176,6 @@ a.spotify:hover { border-color: var(--green); }
 /* Resume */
 .resume-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .resume-head h1 { margin-bottom: 4px; }
-.resume-head__links { display: flex; gap: 16px; flex-wrap: wrap; margin: 0; }
 .rsection__title { display: flex; align-items: center; gap: 16px; color: var(--accent-text); margin-bottom: 16px; }
 .rsection__title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .rsection__body { display: grid; gap: 12px; }
@@ -258,10 +257,4 @@ a.extra:hover { transform: translateY(-3px); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
-@media print {
-  :root, :root[data-theme] { --bg: #fff; --surface: #fff; --surface-2: #fff; --fg: #000; --muted: #444; --line: #ccc; --yellow: #000; --accent-text: #000; --link: #000; }
-  .header, .footer, .no-print { display: none !important; }
-  .card { break-inside: avoid; border-color: #ccc; }
-  .page { padding-block: 0; }
 }

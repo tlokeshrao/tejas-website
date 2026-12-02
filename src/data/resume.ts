@@ -63,7 +63,6 @@ export const education: Degree[] = [
   {
     degree: "MS Computer Science, Machine Learning", school: "Georgia Institute of Technology", period: "Aug 2023 – May 2024",
     bullets: [
-      "GPA: 3.75",
       "Graduate Teaching Assistant: Computing, Society, and Professionalism",
       "Coursework: Deep Reinforcement Learning, Computer Vision, Game AI, Intro to Information Security",
     ],
@@ -71,7 +70,7 @@ export const education: Degree[] = [
   {
     degree: "BS Computer Science", school: "Georgia Institute of Technology", period: "Aug 2020 – May 2023",
     bullets: [
-      "GPA: 4.0 · Faculty Honors",
+      "Achievements: Faculty Honors",
       "Coursework: Data Structures and Algorithms, Systems and Networks, Natural Language Processing, Machine Learning, Intro to AI, Design and Algorithms",
     ],
   },

@@ -18,7 +18,7 @@ export default function TravelPage() {
     <main className="wrap page">
       <header className="page-head">
         <h1>Travel</h1>
-        <p className="lede">Places I've been. Tap a pin to see more.</p>
+        <p className="lede">Places I've been. Select a pin to see more.</p>
         <ul className="stats">
           <li><b>{places.length}</b> places</li>
           <li><b>{countries.length}</b> countries and territories</li>
@@ -45,7 +45,7 @@ export default function TravelPage() {
         <section className="card place" aria-live="polite">
           <div className="place__head">
             <div>
-              <p className="eyebrow">{place.country} · {place.code}</p>
+              <p className="eyebrow">{place.country}</p>
               <h2>{place.name}</h2>
               {place.when && <p className="muted">{place.when}</p>}
               {place.note && <p>{place.note}</p>}

@@ -22,7 +22,6 @@ function Item(props: { heading: string; sub: string; period: string; bullets?: s
         <p className="ritem__period">{props.period}</p>
       </div>
       {props.bullets && <ul>{props.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
-      {props.extra && <p className="muted">{props.extra}</p>}
     </article>
   );
 }
@@ -34,11 +33,7 @@ export default function ResumePage() {
       <header className="resume-head">
         <div>
           <h1>{profile.name}</h1>
-          <p className="muted">{profile.location}</p>
         </div>
-        <button type="button" className="btn btn--ghost no-print" onClick={() => window.print()}>
-          Print or save as PDF
-        </button>
       </header>
 
       <Section title="Experience">
