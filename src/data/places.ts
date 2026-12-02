@@ -25,6 +25,7 @@ export const places: Place[] = [
   { code: "SFO", name: "San Francisco", country: "USA", lat: 37.62, lng: -122.38 },
   { code: "SAV", name: "Savannah", country: "USA", lat: 32.13, lng: -81.2 },
   { code: "CHS", name: "Charleston", country: "USA", lat: 32.9, lng: -80.04 },
+  { code: "MQI", name: "Outer Banks", country: "USA", lat: 35.96, lng: -75.62 },
   { code: "AUS", name: "Austin", country: "USA", lat: 30.19, lng: -97.67 },
   { code: "MSY", name: "New Orleans", country: "USA", lat: 29.99, lng: -90.26 },
   { code: "STT", name: "St. Thomas", country: "USVI", lat: 18.34, lng: -64.97 },
