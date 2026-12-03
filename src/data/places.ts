@@ -29,6 +29,7 @@ export const places: Place[] = [
   { code: "AUS", name: "Austin", country: "USA", lat: 30.19, lng: -97.67 },
   { code: "MSY", name: "New Orleans", country: "USA", lat: 29.99, lng: -90.26 },
   { code: "STT", name: "St. Thomas", country: "USVI", lat: 18.34, lng: -64.97 },
+  { code: "PUJ", name: "Punta Cana", country: "Dominican Republic", lat: 18.57, lng: -68.37 },
   { code: "YYZ", name: "Toronto", country: "Canada", lat: 43.68, lng: -79.63 },
   { code: "YUL", name: "Montreal", country: "Canada", lat: 45.47, lng: -73.74 },
   { code: "YQB", name: "Quebec City", country: "Canada", lat: 46.79, lng: -71.39 },
