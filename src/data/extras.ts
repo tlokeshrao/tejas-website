@@ -17,4 +17,11 @@ export const extras: Extra[] = [
     status: "live",
     color: "blue",
   },
+  {
+    title: "Ping Pong Challenge",
+    blurb: "Think you can take me? Pick a time and a place.",
+    to: "/extras/ping-pong",
+    status: "live",
+    color: "red",
+  },
 ];

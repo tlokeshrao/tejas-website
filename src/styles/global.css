@@ -334,3 +334,8 @@ a.extra:hover { transform: translateY(-3px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.sleeper { margin-top: 24px; border-left: 6px solid var(--blue, #1f5fbf); }
+.sleeper h2 { margin: 4px 0 8px; }
+.sleeper__stats { margin: 0 0 8px; font-size: 1.1rem; }
+.sleeper__note { margin: 0; font-size: 13px; }
