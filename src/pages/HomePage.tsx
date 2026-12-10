@@ -1,5 +1,4 @@
 import BrickStack from "../components/BrickStack";
-import PingPongCard from "../components/PingPongCard";
 import { useTitle } from "../useTitle";
 
 export default function HomePage() {
@@ -17,8 +16,6 @@ export default function HomePage() {
         </div>
         <BrickStack />
       </section>
-
-      <PingPongCard />
     </main>
   );
 }

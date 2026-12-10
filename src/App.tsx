@@ -7,6 +7,7 @@ import ResumePage from "./pages/ResumePage";
 import TravelPage from "./pages/TravelPage";
 import ExtrasPage from "./pages/ExtrasPage";
 import FantasyPage from "./pages/FantasyPage";
+import PingPongPage from "./pages/PingPongPage";
 import LotteryPage from "./pages/LotteryPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -32,11 +33,13 @@ export default function App() {
           <Route path="/extras" element={<ExtrasPage />} />
           <Route path="/extras/fantasy" element={<FantasyPage />} />
           <Route path="/extras/fantasy/lottery" element={<LotteryPage />} />
+          <Route path="/extras/ping-pong" element={<PingPongPage />} />
           {/* Old routes from the previous site */}
           <Route path="/things" element={<Navigate to="/extras" replace />} />
           <Route path="/now" element={<Navigate to="/" replace />} />
           <Route path="/fantasy" element={<Navigate to="/extras/fantasy" replace />} />
           <Route path="/fantasy/lottery" element={<Navigate to="/extras/fantasy/lottery" replace />} />
+          <Route path="/ping-pong" element={<Navigate to="/extras/ping-pong" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

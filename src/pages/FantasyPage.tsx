@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import SleeperCard from "../components/SleeperCard";
 import { useTitle } from "../useTitle";
 
 // When the draft lottery opens. Change this each season.
@@ -34,6 +35,8 @@ export default function FantasyPage() {
         <h1>Fantasy Football</h1>
         <p className="lede">The league's home on my site.</p>
       </header>
+
+      <SleeperCard />
 
       {!open && (
         <div className="countdown" role="timer" aria-live="off">
