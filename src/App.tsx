@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
@@ -9,6 +9,8 @@ import ExtrasPage from "./pages/ExtrasPage";
 import FantasyPage from "./pages/FantasyPage";
 import PingPongPage from "./pages/PingPongPage";
 import LotteryPage from "./pages/LotteryPage";
+const CardsPage = lazy(() => import("./pages/CardsPage"));
+const CardRoomPage = lazy(() => import("./pages/CardRoomPage"));
 import NotFoundPage from "./pages/NotFoundPage";
 
 function ScrollToTop() {
@@ -26,6 +28,7 @@ export default function App() {
       <ScrollToTop />
       <Header />
       <div id="main">
+        <Suspense fallback={<p className="wrap muted">Loading…</p>}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/resume" element={<ResumePage />} />
@@ -33,6 +36,8 @@ export default function App() {
           <Route path="/extras" element={<ExtrasPage />} />
           <Route path="/extras/fantasy" element={<FantasyPage />} />
           <Route path="/extras/fantasy/lottery" element={<LotteryPage />} />
+          <Route path="/extras/cards" element={<CardsPage />} />
+          <Route path="/extras/cards/:code" element={<CardRoomPage />} />
           <Route path="/extras/ping-pong" element={<PingPongPage />} />
           {/* Old routes from the previous site */}
           <Route path="/things" element={<Navigate to="/extras" replace />} />
@@ -42,6 +47,7 @@ export default function App() {
           <Route path="/ping-pong" element={<Navigate to="/extras/ping-pong" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </div>
       <Footer />
     </>
