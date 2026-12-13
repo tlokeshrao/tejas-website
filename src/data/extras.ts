@@ -24,4 +24,11 @@ export const extras: Extra[] = [
     status: "live",
     color: "red",
   },
+  {
+    title: "Card Games",
+    blurb: "Start a table, share the code, and play cards with friends in real time.",
+    to: "/extras/cards",
+    status: "new",
+    color: "green",
+  },
 ];
