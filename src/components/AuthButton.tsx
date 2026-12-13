@@ -33,7 +33,7 @@ export default function AuthButton() {
             <button type="button" className="btn btn--ghost" onClick={() => signOut()}>Sign out</button>
           </>
         ) : (
-          <SignInPanel />
+          <SignInPanel guest={false} />
         )}
       </div>
     </details>
