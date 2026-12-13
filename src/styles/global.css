@@ -427,3 +427,37 @@ a.extra:hover { transform: translateY(-3px); }
   .table { aspect-ratio: 4 / 3; }
   .auth__pop { right: -60px; }
 }
+
+/* ---------- Card room: fit everything on one screen ---------- */
+.btn--sm { padding: 5px 12px; font-size: 14px; border-radius: 8px; box-shadow: none; }
+main.room {
+  --cw: 60px; --ch: 84px; max-width: 1280px; padding-block: 8px 10px; gap: 8px;
+  height: calc(100dvh - var(--header-h)); min-height: 440px; overflow: hidden;
+}
+.room__bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.room__back { text-decoration: none; font-size: 20px; color: var(--muted); }
+.room__title { margin: 0; font-size: 1.25rem; white-space: nowrap; }
+.room__bar .seats { margin: 0; flex: 1; min-width: 0; gap: 6px; }
+.room__bar .seat { padding: 3px 10px; font-size: 13px; }
+.stage { position: relative; flex: 1; min-height: 0; display: flex; }
+.stage .table { aspect-ratio: auto; min-height: 0; height: 100%; flex: 1; }
+.room__settings { position: absolute; top: 8px; right: 8px; z-index: 40; max-width: min(420px, calc(100% - 16px)); margin: 0; }
+.toolbar { min-height: 0; padding: 0; flex: none; min-height: 34px; }
+.handbar { margin: 0; padding: 6px 10px 8px; flex: none; border-radius: 12px; display: flex; align-items: center; gap: 10px; }
+.handbar__head { margin: 0; flex-direction: column; align-items: flex-start; gap: 4px; flex: none; }
+.handbar__head .h3 { font-size: .95rem; white-space: nowrap; }
+.hand { flex: 1; flex-wrap: nowrap; overflow-x: auto; overflow-y: visible; padding: 10px 4px 4px; min-height: calc(var(--ch) + 14px); gap: 0; }
+.hand .pcard { margin-left: 6px; transition: transform .12s; }
+.hand .pcard:first-child { margin-left: 0; }
+.hand.is-crowded .pcard { margin-left: -22px; }
+.hand.is-crowded .pcard:first-child { margin-left: 0; }
+.hand .pcard:hover, .hand .pcard.is-selected { transform: translateY(-8px); z-index: 2; }
+.hand .muted { margin: 0; align-self: center; }
+@media (max-width: 600px) {
+  main.room { --cw: 46px; --ch: 64px; }
+  .pcard__corner { font-size: 11px; left: 3px; top: 3px; } .pcard__pip { font-size: 22px; }
+  .room__bar .seats { order: 5; flex-basis: 100%; }
+  .handbar { flex-direction: column; align-items: stretch; gap: 2px; }
+  .handbar__head { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.toolbar .btn { padding: 5px 12px; font-size: 14px; border-radius: 8px; box-shadow: none; }

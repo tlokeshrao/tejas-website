@@ -161,39 +161,26 @@ export default function CardRoomPage() {
 
   return (
     <main className="wrap page room">
-      <header className="room__head">
-        <div>
-          <p className="eyebrow"><Link to="/extras/cards">Card Games</Link></p>
-          <h1>Table <span className="room__code">{code}</span></h1>
-        </div>
+      <header className="room__bar">
+        <Link to="/extras/cards" className="room__back" aria-label="Back to Card Games">←</Link>
+        <h1 className="room__title">Table <span className="room__code">{code}</span></h1>
+        <ul className="seats" aria-label="Players">
+          {game.playerIds.map((id) => (
+            <li key={id} className={"seat" + (id === user.uid ? " seat--me" : "")}>
+              <span className="seat__name">{nameOf(id)}{id === game.hostUid ? " (host)" : ""}</span>
+              <span className="seat__n">{game.counts[id] ?? 0}</span>
+            </li>
+          ))}
+          <li className="seat seat--open">{game.playerIds.length}/{game.config.maxPlayers}</li>
+        </ul>
         <div className="room__actions">
-          <button type="button" className="btn btn--ghost" onClick={copy}>{copied ? "Link copied" : "Copy invite link"}</button>
-          <button type="button" className="btn btn--ghost" disabled={!hasUndo} onClick={() => run((g, h) => undo(g, h, user.uid))}>Undo</button>
-          {isHost && <button type="button" className="btn btn--ghost" onClick={() => setShowSettings((v) => !v)}>Table settings</button>}
+          <button type="button" className="btn btn--sm btn--ghost" onClick={copy}>{copied ? "Copied" : "Invite"}</button>
+          <button type="button" className="btn btn--sm btn--ghost" disabled={!hasUndo} onClick={() => run((g, h) => undo(g, h, user.uid))}>Undo</button>
+          {isHost && <button type="button" className="btn btn--sm btn--ghost" onClick={() => setShowSettings((v) => !v)}>Settings</button>}
         </div>
       </header>
 
-      <ul className="seats" aria-label="Players">
-        {game.playerIds.map((id) => (
-          <li key={id} className={"seat" + (id === user.uid ? " seat--me" : "")}>
-            <span className="seat__name">{nameOf(id)}{id === game.hostUid ? " (host)" : ""}</span>
-            <span className="seat__n">{game.counts[id] ?? 0} cards</span>
-          </li>
-        ))}
-        <li className="seat seat--open">{game.playerIds.length}/{game.config.maxPlayers} seats</li>
-      </ul>
-
-      {isHost && showSettings && cfg && (
-        <div className="card room__settings">
-          <ConfigFields value={cfg} onChange={setCfg} showPlayers={false} />
-          <p className="muted">Dealing shuffles a fresh deck, clears the table, and gives everyone seated {clampConfig({ ...cfg, maxPlayers: game.config.maxPlayers }).handSize} cards. This can't be undone.</p>
-          <div className="room__actions">
-            <button type="button" className="btn" onClick={() => { dealNewRound(code, cfg).then(() => setShowSettings(false)).catch(flash); }}>Deal new round</button>
-            <button type="button" className="btn btn--ghost" onClick={() => saveConfig(code, { ...cfg, maxPlayers: game.config.maxPlayers }).catch(flash)}>Save without dealing</button>
-          </div>
-        </div>
-      )}
-
+      <div className="stage">
       <div className="table" ref={tableRef}>
         <div className="piles">
           <div className="pile">
@@ -226,6 +213,19 @@ export default function CardRoomPage() {
         {tableCards.length === 0 && <p className="table__hint muted">Drag cards here from your hand.</p>}
       </div>
 
+      {isHost && showSettings && cfg && (
+        <div className="card room__settings">
+          <ConfigFields value={cfg} onChange={setCfg} showPlayers={false} />
+          <p className="muted">Dealing shuffles a fresh deck, clears the table, and gives everyone seated {clampConfig({ ...cfg, maxPlayers: game.config.maxPlayers }).handSize} cards. This can't be undone.</p>
+          <div className="room__actions">
+            <button type="button" className="btn" onClick={() => { dealNewRound(code, cfg).then(() => setShowSettings(false)).catch(flash); }}>Deal new round</button>
+            <button type="button" className="btn btn--ghost" onClick={() => saveConfig(code, { ...cfg, maxPlayers: game.config.maxPlayers }).catch(flash)}>Save without dealing</button>
+          </div>
+        </div>
+      )}
+
+      </div>
+
       <div className="toolbar" aria-live="polite">
         {sel0 && sel0.kind === "hand" && (
           <>
@@ -256,9 +256,9 @@ export default function CardRoomPage() {
       <section className="handbar" ref={handRef} aria-label="Your hand">
         <div className="handbar__head">
           <h2 className="h3">Your hand · {hand.length}</h2>
-          <button type="button" className="btn btn--ghost" onClick={() => setSorted((s) => !s)}>{sorted ? "Unsort" : "Sort"}</button>
+          <button type="button" className="btn btn--sm btn--ghost" onClick={() => setSorted((s) => !s)}>{sorted ? "Unsort" : "Sort"}</button>
         </div>
-        <div className="hand">
+        <div className={"hand" + (shownHand.length > 9 ? " is-crowded" : "")}>
           {shownHand.length === 0 && <p className="muted">Empty. Tap the draw pile to draw a card.</p>}
           {shownHand.map((id) => (
             <PlayingCard
