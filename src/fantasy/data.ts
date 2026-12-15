@@ -33,6 +33,7 @@ export interface Injury {
   missed: number;
   ppg: number | null;
   repl?: number | null;
+  ppg_from?: string;
   points: number;
   joined_week?: number;
   joined_how?: "traded";
