@@ -335,10 +335,6 @@ a.extra:hover { transform: translateY(-3px); }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-.sleeper { margin-top: 24px; border-left: 6px solid var(--blue, #1f5fbf); }
-.sleeper h2 { margin: 4px 0 8px; }
-.sleeper__stats { margin: 0 0 8px; font-size: 1.1rem; }
-.sleeper__note { margin: 0; font-size: 13px; }
 
 /* Fantasy league stats (/extras/fantasy/leagues) */
 .ff { gap: 16px; }
@@ -416,6 +412,11 @@ a.ff-tr:hover { background: var(--surface-2); }
 .ff-key--median { height: 0; background: none; border-top: 2px dashed var(--muted); }
 .ff-key--bar, .ff-key--left { width: 12px; height: 10px; border-radius: 2px; }
 .ff-key--left { background: var(--yellow); }
+.ff-chart__range { fill: color-mix(in srgb, var(--blue) 12%, transparent); }
+.ff-chart__hi, .ff-chart__lo { fill: none; stroke-width: 3; stroke-linejoin: round; }
+.ff-chart__hi { stroke: var(--green); } .ff-chart__lo { stroke: var(--red); }
+.ff-chart__med { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 8 7; }
+.ff-key--hi { background: var(--green); } .ff-key--lo { background: var(--red); }
 .ff-weeks { display: flex; flex-wrap: wrap; gap: 6px; }
 .ff-wk { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; font-family: var(--font-mono); font-weight: 700; font-size: 13px; line-height: 1; background: var(--surface-2); color: var(--fg); }
 .ff-wk small { font-size: 9px; font-weight: 400; color: var(--muted); }
@@ -611,9 +612,15 @@ main.room .handbar { padding-inline: max(16px, calc((100vw - 1280px) / 2 + 16px)
 .ff-side.is-flat .ff-side__top b { color: var(--muted); }
 .ff-side__nums { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
 .ff-side__nums b { color: var(--fg); }
-.ff-gauge { position: relative; height: 12px; border-radius: 6px; background: var(--bg); }
-.ff-gauge__band { position: absolute; left: calc(50% - 16.67%); width: 33.33%; top: 0; bottom: 0; background: color-mix(in srgb, var(--muted) 28%, transparent); border-radius: 6px; }
-.ff-gauge__mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--muted); }
-.ff-gauge__mark { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--muted); border: 2px solid var(--surface); }
-.ff-side.is-good .ff-gauge__mark { background: var(--green); } .ff-side.is-bad .ff-gauge__mark { background: var(--red); }
+.ff-scale { position: relative; height: 14px; border-radius: 4px; background: var(--bg); }
+.ff-scale__band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--muted) 26%, transparent); }
+.ff-scale__bar { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 0 4px 4px 0; background: var(--muted); }
+.ff-side.is-good .ff-scale__bar { background: var(--green); } .ff-side.is-bad .ff-scale__bar { background: var(--red); }
+.ff-scale--key .ff-scale__bar { background: var(--blue); }
+.ff-scale__avg { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); }
+.ff-axisrow { position: relative; height: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.ff-axisrow span { position: absolute; transform: translateX(-50%); }
+.ff-axisrow span:first-child { transform: none; } .ff-axisrow span:last-child { transform: translateX(-100%); }
+.ff-key-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ff-left { color: var(--fg); font-weight: 500; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

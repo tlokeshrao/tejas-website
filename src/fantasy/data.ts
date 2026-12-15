@@ -31,6 +31,9 @@ export interface Injury {
   injury: string;
   weeks: number[];
   missed: number;
+  left_week?: number;
+  left_how?: "dropped" | "traded";
+  missed_after?: number;
 }
 export interface Team {
   roster_id: number;
@@ -65,7 +68,7 @@ export interface Season {
 const cache = new Map<string, Promise<unknown>>();
 function load<T>(url: string): Promise<T> {
   if (!cache.has(url)) {
-    cache.set(url, fetch(url).then((r) => {
+    cache.set(url, fetch(url, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
     }));
@@ -156,4 +159,31 @@ export function weekSpan(weeks: number[]) {
     i = j;
   }
   return parts.length ? `Wk ${parts.join(", ")}` : "";
+}
+
+/** Each team's record had it played another team's schedule. Returns wins for each schedule. */
+export function scheduleSwap(team: Team, teams: Team[]) {
+  const byId = new Map(teams.map((t) => [t.roster_id, t]));
+  const score = (id: number, week: number) => byId.get(id)?.weeks.find((w) => w.week === week)?.pf;
+  return teams.filter((t) => t !== team).map((other) => {
+    let w = 0, l = 0;
+    for (const wk of other.weeks) {
+      const oppId = wk.opp === team.roster_id ? other.roster_id : wk.opp;
+      const mine = team.weeks.find((x) => x.week === wk.week)?.pf;
+      const theirs = oppId != null ? score(oppId, wk.week) : undefined;
+      if (mine == null || theirs == null) continue;
+      if (mine > theirs) w++; else if (mine < theirs) l++;
+    }
+    return { team: other, w, l };
+  });
+}
+
+/** Longest run of a result ("W" or "L") in a team's season. */
+export function longestStreak(team: Team, result: "W" | "L") {
+  let best = 0, cur = 0;
+  for (const w of team.weeks) {
+    cur = w.result === result ? cur + 1 : 0;
+    best = Math.max(best, cur);
+  }
+  return best;
 }
