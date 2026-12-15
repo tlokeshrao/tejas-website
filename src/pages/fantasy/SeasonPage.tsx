@@ -165,6 +165,8 @@ function leaderRows(season: Season) {
   const winS = best((t) => longestStreak(t, "W"));
   const lossS = best((t) => longestStreak(t, "L"));
   const r = (label: string, t: Team, value: string) => ({ label, sub: t.team, value });
+  const costly = season.teams.flatMap((t) => (t.injuries ?? []).map((i) => ({ t, i })))
+    .reduce<{ t: Team; i: NonNullable<Team["injuries"]>[number] } | null>((a, x) => (!a || x.i.points > a.i.points ? x : a), null);
   return [
     r("Most points per week", best((t) => t.pf / g(t)), pts(best((t) => t.pf / g(t)).pf / g(best((t) => t.pf / g(t))))),
     r("Fewest points against per week", best((t) => t.pa / g(t), true), pts(best((t) => t.pa / g(t), true).pa / g(best((t) => t.pa / g(t), true)))),
@@ -177,10 +179,11 @@ function leaderRows(season: Season) {
     r("Most points left on bench", best((t) => t.optimal - t.pf), pts(best((t) => t.optimal - t.pf).optimal - best((t) => t.optimal - t.pf).pf)),
     r("Longest win streak", winS, `${longestStreak(winS, "W")} W`),
     r("Longest losing streak", lossS, `${longestStreak(lossS, "L")} L`),
-    r("Most games missed to injury", best(injuryGames), `${injuryGames(best(injuryGames))} gm`),
-    r("Fewest games missed to injury", best(injuryGames, true), `${injuryGames(best(injuryGames, true))} gm`),
-    r("Most points lost to injury", best(injuryPoints), pts(injuryPoints(best(injuryPoints)))),
-  ].map((x) => (x.label === "Most consistent" ? { ...x, sub: `${x.sub} · smallest spread week to week` } : x.label === "Best lineup setter" ? { ...x, sub: `${x.sub} · share of best possible lineup` } : x));
+    r("Hit hardest by injuries", best(injuryPoints), `${pts(injuryPoints(best(injuryPoints)))} pts`),
+    r("Least hurt by injuries", best(injuryPoints, true), `${pts(injuryPoints(best(injuryPoints, true)))} pts`),
+    ...(costly ? [{ label: "Costliest injury", sub: `${costly.i.player} · ${costly.t.team}`, value: `${pts(costly.i.points)} pts` }] : []),
+  ].map((x) => (x.label === "Most consistent" ? { ...x, sub: `${x.sub} · smallest spread week to week` } : x.label === "Best lineup setter" ? { ...x, sub: `${x.sub} · share of best possible lineup` }
+    : x.label.endsWith("by injuries") ? { ...x, sub: `${x.sub} · points lost vs their own lineup` } : x));
 }
 
 function WeekChart({ season }: { season: Season }) {
