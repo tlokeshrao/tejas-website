@@ -449,18 +449,20 @@ a.ff-tr:hover { background: var(--surface-2); }
 .ff-chip.is-bad { background: color-mix(in srgb, var(--red) 12%, transparent); } .ff-chip.is-bad b { color: var(--red); }
 .ff-chip.is-bad.is-strong { background: color-mix(in srgb, var(--red) 24%, transparent); }
 .ff-strip { position: relative; height: 58px; margin: 10px 8px 0; }
-.ff-strip__track { position: absolute; left: 0; right: 0; height: 6px; border-radius: 3px; background: var(--line); }
-.ff-strip__zero { position: absolute; left: 50%; width: 2px; height: 22px; background: var(--muted); }
-.ff-strip__dot { position: absolute; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--muted); }
-a.ff-strip__dot { cursor: pointer; transition: transform .12s, background .12s, border-color .12s; z-index: 1; }
-a.ff-strip__dot::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
-a.ff-strip__dot:hover, a.ff-strip__dot:focus-visible { transform: scale(1.45); background: var(--blue); border-color: var(--blue); z-index: 3; outline: none; }
+.ff-strip__track { position: absolute; left: 0; right: 0; top: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.ff-strip__zero { position: absolute; left: 50%; top: 14px; width: 2px; height: 22px; background: var(--muted); }
+.ff-strip__dot { position: absolute; top: 18px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--muted); }
+.ff-strip__hit { position: absolute; top: 0; height: 42px; z-index: 1; }
+.ff-strip__hit .ff-strip__dot { transition: transform .12s, background .12s, border-color .12s; }
+.ff-strip__hit:hover .ff-strip__dot, .ff-strip__hit:focus-visible .ff-strip__dot { transform: scale(1.45); background: var(--blue); border-color: var(--blue); z-index: 3; outline: none; }
 .ff-strip__tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) scale(.69); transform-origin: bottom center; white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: var(--fg); color: var(--bg); font-size: 12px; line-height: 1.2; opacity: 0; pointer-events: none; transition: opacity .12s; }
 .ff-strip__tip b { font-family: var(--font-mono); margin-left: 4px; }
-a.ff-strip__dot.is-left .ff-strip__tip { left: -6px; transform: scale(.69); transform-origin: bottom left; }
-a.ff-strip__dot.is-right .ff-strip__tip { left: auto; right: -6px; transform: scale(.69); transform-origin: bottom right; }
-a.ff-strip__dot:hover .ff-strip__tip, a.ff-strip__dot:focus-visible .ff-strip__tip { opacity: 1; }
-.ff-strip__me { position: absolute; z-index: 2; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--surface); }
+.ff-strip__hit.is-left .ff-strip__tip { left: -6px; transform: scale(.69); transform-origin: bottom left; }
+.ff-strip__hit.is-right .ff-strip__tip { left: auto; right: -6px; transform: scale(.69); transform-origin: bottom right; }
+.ff-strip__hit:focus-visible { outline: none; }
+.ff-strip__hit:hover, .ff-strip__hit:focus-visible { z-index: 4; }
+.ff-strip__hit:hover .ff-strip__tip, .ff-strip__hit:focus-visible .ff-strip__tip { opacity: 1; }
+.ff-strip__me { position: absolute; z-index: 2; top: 13px; pointer-events: none; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--surface); }
 .ff-strip__lab { position: absolute; left: 0; bottom: 0; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 .ff-strip__lab--r { left: auto; right: 0; }
 .ff-effbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 14px 0 6px; background: var(--yellow); }
