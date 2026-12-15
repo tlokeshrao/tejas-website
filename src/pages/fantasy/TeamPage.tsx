@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, ordinal, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
+  finishLabel, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -120,32 +120,48 @@ function Overview({ team, season }: { team: Team; season: Season }) {
   );
 }
 
-function Side({ name, score, avg, sd, n }: { name: string; score: number; avg: number; sd: number; n: Normalcy }) {
-  const pos = Math.max(0, Math.min(100, 50 + (n.z / 3) * 50));
+function Side({ name, score, avg, sd, max, n, axis }: { name: string; score: number; avg: number; sd: number; max: number; n: Normalcy; axis?: number[] }) {
+  const x = (v: number) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   return (
     <div className={`ff-side is-${n.tone}`}>
       <div className="ff-side__top">
         <span className="ff-side__name">{name}</span>
         <b>{n.label}</b>
       </div>
-      <div className="ff-gauge" aria-hidden="true">
-        <span className="ff-gauge__band" /><span className="ff-gauge__mid" />
-        <span className="ff-gauge__mark" style={{ left: `${pos}%` }} />
+      <div className="ff-scale" role="img" aria-label={`${pts(score)} points; average ${pts(avg)}, normal range ${pts(avg - sd)} to ${pts(avg + sd)}`}>
+        <span className="ff-scale__band" style={{ left: x(avg - sd), width: `calc(${x(avg + sd)} - ${x(avg - sd)})` }} />
+        <span className="ff-scale__bar" style={{ width: x(score) }} />
+        <span className="ff-scale__avg" style={{ left: x(avg) }} />
       </div>
+      {axis && (
+        <div className="ff-axisrow" aria-hidden="true">
+          {axis.map((v) => <span key={v} style={{ left: x(v) }}>{v}</span>)}
+        </div>
+      )}
       <div className="ff-side__nums">
-        <span>{pts(score)} vs {pts(avg)} avg</span>
-        <span><b>{signed(score - avg)}</b> pts · <b>{signed(n.z, 2)}</b> SD</span>
+        <span><b>{pts(score)}</b> · avg {pts(avg)}</span>
+        <span><b>{signed(score - avg)}</b> pts · <b>{signed(n.z, 1)}</b> SD</span>
       </div>
-      <span className="sr-only">{`${signed(score - avg)} points and ${signed(n.z, 2)} standard deviations from ${name}'s average (SD ${pts(sd)})`}</span>
     </div>
   );
 }
 
 function Games({ team, season, base }: { team: Team; season: Season; base: string }) {
   const byId = new Map(season.teams.map((t) => [t.roster_id, t]));
+  const top = Math.max(...season.teams.flatMap((t) => t.weeks.map((w) => w.pf)));
+  const max = Math.ceil(top / 50) * 50;
+  const axis = Array.from({ length: max / 50 + 1 }, (_, i) => i * 50);
   return (
     <>
-      <p className="ff-label">Newest first · tap an opponent to open their team</p>
+      <div className="card ff-key-card">
+        <div className="ff-scale ff-scale--key" aria-hidden="true">
+          <span className="ff-scale__band" style={{ left: "35%", width: "30%" }} />
+          <span className="ff-scale__bar" style={{ width: "58%" }} />
+          <span className="ff-scale__avg" style={{ left: "50%" }} />
+        </div>
+        <p className="ff-sub">Bar = points scored. Tick = that team's average. Shaded = its normal range (within 1 SD).
+          Every bar uses the same 0–{max} scale.</p>
+      </div>
       {[...team.weeks].reverse().map((w) => {
         const opp = w.opp != null ? byId.get(w.opp) : undefined;
         const margin = w.pa != null ? w.pf - w.pa : 0;
@@ -159,19 +175,15 @@ function Games({ team, season, base }: { team: Team; season: Season; base: strin
                 {opp ? <Link to={`${base}/${opp.roster_id}?tab=games`}>vs {opp.team}</Link> : <span>Bye</span>}
               </div>
               <div className="ff-game__margin">
-                <div className="ff-num ff-strong">{pts(w.pf)}–{w.pa != null ? pts(w.pa) : "–"}</div>
-                <div className={`ff-sub ff-num is-${tone}`}>{w.pa != null ? `${signed(margin)} margin` : ""}</div>
+                <div className="ff-num ff-strong">{w.pa != null ? signed(margin) : ""}</div>
+                <div className="ff-sub">margin</div>
               </div>
             </div>
-            <Side name={team.team} score={w.pf} avg={team.avg} sd={team.sd} n={normalcy(w.pf, team.avg, team.sd)} />
-            {opp && w.pa != null && <Side name={opp.team} score={w.pa} avg={opp.avg} sd={opp.sd} n={normalcy(w.pa, opp.avg, opp.sd)} />}
+            <Side name={team.team} score={w.pf} avg={team.avg} sd={team.sd} max={max} n={normalcy(w.pf, team.avg, team.sd)} />
+            {opp && w.pa != null && <Side name={opp.team} score={w.pa} avg={opp.avg} sd={opp.sd} max={max} n={normalcy(w.pa, opp.avg, opp.sd)} axis={axis} />}
           </article>
         );
       })}
-      <p className="muted ff-foot">
-        Each side is compared with that team's own season average. SD is how many standard deviations
-        the score was from that average; the shaded middle of each bar is within 1 SD (a normal week).
-      </p>
     </>
   );
 }
@@ -185,6 +197,17 @@ function Luck({ team, season }: { team: Team; season: Season }) {
     return o && w.pa != null ? a + w.pa - o.avg : a;
   }, 0) / g;
   const tone = team.luck > 0.5 ? "good" : team.luck < -0.5 ? "bad" : "flat";
+  const weekRank = (wk: number, score: number) => 1 + ts.filter((t) => (t.weeks.find((x) => x.week === wk)?.pf ?? -1) > score).length;
+  const luckyW = team.weeks.filter((w) => w.result === "W" && w.pf < w.median).length;
+  const unluckyL = team.weeks.filter((w) => w.result === "L" && w.pf > w.median).length;
+  const topLosses = team.weeks.filter((w) => w.result === "L" && weekRank(w.week, w.pf) <= 3).length;
+  const bottomWins = team.weeks.filter((w) => w.result === "W" && weekRank(w.week, w.pf) > n - 3).length;
+  const facedTop = team.weeks.filter((w) => w.pa != null && weekRank(w.week, w.pa) === 1).length;
+  const leagueAvg = ts.reduce((a, t) => a + t.avg, 0) / n;
+  const swaps = scheduleSwap(team, ts);
+  const swapAvg = swaps.reduce((a, x) => a + x.w, 0) / swaps.length;
+  const best = swaps.reduce((a, x) => (x.w > a.w ? x : a), swaps[0]);
+  const worst = swaps.reduce((a, x) => (x.w < a.w ? x : a), swaps[0]);
   return (
     <>
       <section className="card ff-card">
@@ -210,10 +233,25 @@ function Luck({ team, season }: { team: Team; season: Season }) {
         <Row label="Pythagorean" sub="expected wins from points for and against" value={`${team.pythag_w.toFixed(1)} W`} />
       </section>
       <section className="card ff-card">
-        <h3>Schedule</h3>
-        <Row label="Opponents' avg score" sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} lowest in the league`} value={pts(team.pa / g)} />
-        <Row label="Opponents vs their own avg" sub="per game, when they played this team" value={signed(oppVsNorm)} />
+        <h3>Could have gone the other way</h3>
+        <Row label="Wins while below the median" sub="won with a bottom-half score" value={luckyW} />
+        <Row label="Losses while above the median" sub="lost with a top-half score" value={unluckyL} />
+        <Row label="Losses with a top-3 score" value={topLosses} />
+        <Row label="Wins with a bottom-3 score" value={bottomWins} />
         <Row label="Close games" sub="decided by under 10" value={record(team.close_w, team.close_l)} />
+      </section>
+      <section className="card ff-card">
+        <h3>Schedule</h3>
+        <Row label="Opponents' avg score" sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} lowest in the league · league avg ${pts(leagueAvg)}`} value={pts(team.pa / g)} />
+        <Row label="Opponents vs their own avg" sub="per game, when they played this team" value={signed(oppVsNorm)} />
+        <Row label="Faced the week's top scorer" value={`${facedTop}×`} />
+      </section>
+      <section className="card ff-card">
+        <h3>With other teams' schedules</h3>
+        <Row label="Average record" sub={`same scores, each of the other ${n - 1} schedules`} value={record(Math.round(swapAvg * 10) / 10, Math.round((g - swapAvg) * 10) / 10)} />
+        <Row label="Best" sub={best.team.team} value={record(best.w, best.l)} />
+        <Row label="Worst" sub={worst.team.team} value={record(worst.w, worst.l)} />
+        <Row label="Schedules with a better record than yours" value={`${swaps.filter((x) => x.w > team.wins).length} of ${n - 1}`} />
       </section>
     </>
   );
@@ -267,10 +305,13 @@ function Injuries({ team }: { team: Team }) {
         {list.length === 0 && <p className="muted">No injuries this season.</p>}
         {list.map((i) => (
           <Row key={i.player + i.weeks[0]} label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
-            sub={`${i.injury} · ${weekSpan(i.weeks)}`} value={`${i.missed} gm`} />
+            sub={<>
+              {i.injury} · {weekSpan(i.weeks)}
+              {i.left_how && <><br /><span className="ff-left">{i.left_how === "traded" ? "Traded" : "Dropped"} in week {i.left_week} while out{i.missed_after ? `, missed ${i.missed_after} more` : ""}</span></>}
+            </>} value={`${i.missed} gm`} />
         ))}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Games count only while he was on the roster; if he was dropped or traded while still out, it says so. Byes and suspensions are left out.</p>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
-  pct, pts, record, seasonStatus, signed, useFantasyIndex, useSeason, type Team,
+  longestStreak, pct, pts, record, seasonStatus, signed, useFantasyIndex, useSeason, type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
 import { Crumbs, Loading, Row, TeamBrick } from "./Common";
@@ -45,6 +45,8 @@ export default function SeasonPage() {
       close && { label: "Closest game", value: signed(close.w.pf - close.w.pa!, 2), sub: `${close.t.team} over ${opp(close.w.opp)} · week ${close.w.week}` },
     ].filter(Boolean) as { label: string; value: string; sub: string }[];
   }, [season]);
+
+  const leaders = useMemo(() => (season ? leaderRows(season) : []), [season]);
 
   if (index.data && !league) return <Navigate to="/extras/fantasy/leagues" replace />;
   if (league && !year && league.seasons[0]) return <Navigate to={`/extras/fantasy/leagues/${slug}/${league.seasons[0].season}`} replace />;
@@ -119,6 +121,16 @@ export default function SeasonPage() {
             </div>
           </section>
 
+          <section className="card ff-card" aria-labelledby="ff-week">
+            <h2 id="ff-week">Week by week</h2>
+            <WeekChart season={season} />
+          </section>
+
+          <section className="card ff-card" aria-labelledby="ff-leaders">
+            <h2 id="ff-leaders">Leaders</h2>
+            {leaders.map((r) => <Row key={r.label} label={r.label} sub={r.sub} value={r.value} />)}
+          </section>
+
           <section className="card ff-card" aria-labelledby="ff-records">
             <h2 id="ff-records">Season records</h2>
             {records.map((r) => <Row key={r.label} label={r.label} sub={r.sub} value={r.value} />)}
@@ -127,5 +139,74 @@ export default function SeasonPage() {
         </>
       )}
     </main>
+  );
+}
+
+function leaderRows(season: Season) {
+  const ts = season.teams;
+  const best = (f: (t: Team) => number, low = false) => ts.reduce((a, b) => ((low ? f(b) < f(a) : f(b) > f(a)) ? b : a));
+  const g = (t: Team) => Math.max(1, t.weeks.length);
+  const highs = new Map<number, number>();
+  const weeks = [...new Set(ts.flatMap((t) => t.weeks.map((w) => w.week)))];
+  for (const wk of weeks) {
+    const top = ts.reduce<{ t: Team; pf: number } | null>((a, t) => {
+      const w = t.weeks.find((x) => x.week === wk);
+      return w && (!a || w.pf > a.pf) ? { t, pf: w.pf } : a;
+    }, null);
+    if (top) highs.set(top.t.roster_id, (highs.get(top.t.roster_id) ?? 0) + 1);
+  }
+  const ap = (t: Team) => t.allplay_w / Math.max(1, t.allplay_w + t.allplay_l);
+  const ceil = (t: Team) => Math.max(...t.weeks.map((w) => w.pf));
+  const floor = (t: Team) => Math.min(...t.weeks.map((w) => w.pf));
+  const eff = (t: Team) => (t.optimal ? t.pf / t.optimal : 0);
+  const mostHighs = best((t) => highs.get(t.roster_id) ?? 0);
+  const winS = best((t) => longestStreak(t, "W"));
+  const lossS = best((t) => longestStreak(t, "L"));
+  const r = (label: string, t: Team, value: string) => ({ label, sub: t.team, value });
+  return [
+    r("Most points per week", best((t) => t.pf / g(t)), pts(best((t) => t.pf / g(t)).pf / g(best((t) => t.pf / g(t))))),
+    r("Fewest points against per week", best((t) => t.pa / g(t), true), pts(best((t) => t.pa / g(t), true).pa / g(best((t) => t.pa / g(t), true)))),
+    r("Best all-play", best(ap), pct(best(ap).allplay_w, best(ap).allplay_l)),
+    r("Most weekly high scores", mostHighs, `${highs.get(mostHighs.roster_id) ?? 0}×`),
+    r("Highest ceiling", best(ceil), pts(ceil(best(ceil)))),
+    r("Highest floor", best(floor), pts(floor(best(floor)))),
+    r("Most consistent", best((t) => t.sd, true), `±${pts(best((t) => t.sd, true).sd)}`),
+    r("Best lineup setter", best(eff), `${Math.round(eff(best(eff)) * 100)}%`),
+    r("Most points left on bench", best((t) => t.optimal - t.pf), pts(best((t) => t.optimal - t.pf).optimal - best((t) => t.optimal - t.pf).pf)),
+    r("Longest win streak", winS, `${longestStreak(winS, "W")} W`),
+    r("Longest losing streak", lossS, `${longestStreak(lossS, "L")} L`),
+  ].map((x) => (x.label === "Most consistent" ? { ...x, sub: `${x.sub} · smallest spread week to week` } : x.label === "Best lineup setter" ? { ...x, sub: `${x.sub} · share of best possible lineup` } : x));
+}
+
+function WeekChart({ season }: { season: Season }) {
+  const W = 640, H = 260, L = 52, R = 12, T = 14, B = 34;
+  const weeks = [...new Set(season.teams.flatMap((t) => t.weeks.map((w) => w.week)))].sort((a, b) => a - b);
+  if (!weeks.length) return null;
+  const rows = weeks.map((wk) => {
+    const s = season.teams.map((t) => t.weeks.find((w) => w.week === wk)?.pf).filter((v): v is number => v != null).sort((a, b) => a - b);
+    const m = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+    return { wk, lo: s[0], hi: s[s.length - 1], med: m };
+  });
+  const max = Math.ceil(Math.max(...rows.map((r) => r.hi)) / 25) * 25;
+  const min = Math.max(0, Math.floor(Math.min(...rows.map((r) => r.lo)) / 25) * 25);
+  const x = (i: number) => L + (weeks.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (weeks.length - 1));
+  const y = (v: number) => T + ((max - v) * (H - T - B)) / (max - min || 1);
+  const line = (f: (r: (typeof rows)[number]) => number) => rows.map((r, i) => `${i ? "L" : "M"}${x(i)},${y(f(r))}`).join("");
+  const area = line((r) => r.hi) + rows.map((_, i) => rows.length - 1 - i).map((i) => `L${x(i)},${y(rows[i].lo)}`).join("") + "Z";
+  const ticks = Array.from({ length: Math.floor((max - min) / 25) + 1 }, (_, i) => min + i * 25).filter((v, i, a) => a.length <= 6 || i % 2 === 0);
+  return (
+    <>
+      <svg className="ff-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each week's high, median and low score">
+        {ticks.map((v) => (
+          <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="ff-grid" /><text x={L - 6} y={y(v) + 6} textAnchor="end" className="ff-axis">{v}</text></g>
+        ))}
+        <path d={area} className="ff-chart__range" />
+        <path d={line((r) => r.hi)} className="ff-chart__hi" />
+        <path d={line((r) => r.lo)} className="ff-chart__lo" />
+        <path d={line((r) => r.med)} className="ff-chart__med" />
+        {rows.map((r, i) => (weeks.length <= 10 || i % 2 === 0) && <text key={r.wk} x={x(i)} y={H - 8} textAnchor="middle" className="ff-axis">{r.wk}</text>)}
+      </svg>
+      <div className="ff-legend"><span><i className="ff-key ff-key--hi" />High</span><span><i className="ff-key ff-key--median" />Median</span><span><i className="ff-key ff-key--lo" />Low</span></div>
+    </>
   );
 }
