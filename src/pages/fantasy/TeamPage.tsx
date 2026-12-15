@@ -351,7 +351,7 @@ export default function TeamPage() {
             <TeamBrick id={team.roster_id} name={team.team} size="lg" />
             <div className="ff-teamhead__name">
               <h1>{team.team}</h1>
-              <p className="muted">{team.manager} · {year}{team.is_me && " · Tejas's team"}</p>
+              <p className="muted">{team.manager} · {year}</p>
             </div>
             <div className="ff-teamhead__rec">
               <div className="ff-teamhead__w">{record(team.wins, team.losses, team.ties)}</div>
