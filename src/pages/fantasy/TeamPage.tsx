@@ -94,7 +94,7 @@ function Overview({ team, season }: { team: Team; season: Season }) {
         <Stat label="Games missed to injury" value={String(injuryGames(team))}
           sub={`${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
         <Stat label="Points lost to injury" value={pts(injuryPoints(team))}
-          sub={`ppg × games missed · ${ordinal(rankOf(ts, injuryPoints, team))} most`} />
+          sub={`above replacement · ${ordinal(rankOf(ts, injuryPoints, team))} most`} />
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
@@ -264,7 +264,7 @@ function Luck({ team, season, base }: { team: Team; season: Season; base: string
         <Row label="Losses while above the median" sub="lost with a top-half score" value={unluckyL} />
         <Row label="Losses with a top-3 score" value={topLosses} />
         <Row label="Wins with a bottom-3 score" value={bottomWins} />
-        <Row label="Close games" sub="decided by under 10" value={record(team.close_w, team.close_l)} />
+        <Row label="Close games" sub={`decided by under ${season.close_margin ?? 10} points`} value={record(team.close_w, team.close_l)} />
       </section>
       <section className="card ff-card">
         <h3>Schedule</h3>
@@ -319,8 +319,10 @@ function Lineups({ team, season }: { team: Team; season: Season }) {
   );
 }
 
-function Injuries({ team }: { team: Team }) {
+function Injuries({ team, season }: { team: Team; season: Season }) {
   const list = team.injuries ?? [];
+  const repl = Object.entries(season.replacement ?? {}).filter(([p]) => ["QB", "RB", "WR", "TE"].includes(p))
+    .sort(([a], [b]) => ["QB", "RB", "WR", "TE"].indexOf(a) - ["QB", "RB", "WR", "TE"].indexOf(b));
   return (
     <>
       <section className="card ff-card">
@@ -347,7 +349,7 @@ function Injuries({ team }: { team: Team }) {
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included). If it dropped him while hurt, it keeps being charged until another team picks him up. Trades are noted, and games after a trade count for the new team. ppg is his season average in games he played, league scoring. Points lost = ppg × games missed; the list is sorted by it. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included). If it dropped him while hurt, it keeps being charged until another team picks him up. Trades are noted, and games after a trade count for the new team. ppg is his season average in games he played, league scoring. Points lost = (ppg − replacement level at his position) × games missed, never below 0, so only what a fill-in couldn't match counts; the list is sorted by it. Replacement level is the average ppg of the players around the league's starter cutoff at that position (flex spots go to the best RB, WR and TE left){repl.length > 0 && <>: {repl.map(([p, v]) => `${p} ${v.toFixed(1)}`).join(", ")}</>}. Byes and suspensions are left out.</p>
     </>
   );
 }
@@ -397,7 +399,7 @@ export default function TeamPage() {
             {tab === "games" && <Games team={team} season={season} base={base} />}
             {tab === "luck" && <Luck team={team} season={season} base={base} />}
             {tab === "lineups" && <Lineups team={team} season={season} />}
-            {tab === "injuries" && <Injuries team={team} />}
+            {tab === "injuries" && <Injuries team={team} season={season} />}
           </div>
         </>
       )}

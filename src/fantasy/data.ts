@@ -32,6 +32,7 @@ export interface Injury {
   weeks: number[];
   missed: number;
   ppg: number | null;
+  repl?: number | null;
   points: number;
   joined_week?: number;
   joined_how?: "traded";
@@ -65,6 +66,8 @@ export interface Season {
   regular_season_weeks: number;
   weeks_played: number;
   playoff_teams: number | null;
+  close_margin?: number;
+  replacement?: Record<string, number>;
   medians: number[];
   teams: Team[];
 }
