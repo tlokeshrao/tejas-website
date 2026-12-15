@@ -192,10 +192,22 @@ function Games({ team, season, base }: { team: Team; season: Season; base: strin
   );
 }
 
-function Luck({ team, season }: { team: Team; season: Season }) {
+function Luck({ team, season, base }: { team: Team; season: Season; base: string }) {
   const ts = season.teams, n = ts.length, g = team.weeks.length;
   const span = Math.max(3, ...ts.map((t) => Math.abs(t.luck)));
   const left = (v: number) => `${50 + (v / span) * 46}%`;
+  const strip = (() => {
+    // teams close together stack above and below the line so each dot can be tapped
+    const placed: { t: Team; row: number; x: number }[] = [];
+    for (const t of [team, ...[...ts].filter((x) => x !== team).sort((a, b) => a.luck - b.luck)]) {
+      const x = 50 + (t.luck / span) * 46;
+      const row = [0, -1, 1, -2, 2, -3, 3].find((r) => !placed.some((p) => p.row === r && Math.abs(p.x - x) < 7)) ?? 0;
+      placed.push({ t, row, x });
+    }
+    const up = Math.max(0, ...placed.map((p) => -p.row)), down = Math.max(0, ...placed.map((p) => p.row));
+    const mid = 22 + up * 20;
+    return { mid, height: mid + down * 20 + 36, dots: placed.map((p) => ({ t: p.t, y: mid + p.row * 20 })) };
+  })();
   const oppVsNorm = team.weeks.reduce((a, w) => {
     const o = ts.find((t) => t.roster_id === w.opp);
     return o && w.pa != null ? a + w.pa - o.avg : a;
@@ -222,11 +234,21 @@ function Luck({ team, season }: { team: Team; season: Season }) {
           </div>
           <span className="chip">{ordinal(rankOf(ts, (t) => t.luck, team))} luckiest of {n}</span>
         </div>
-        <div className="ff-strip" aria-hidden="true">
-          <span className="ff-strip__track" /><span className="ff-strip__zero" />
-          {ts.filter((t) => t !== team).map((t) => <span key={t.roster_id} className="ff-strip__dot" style={{ left: left(t.luck) }} />)}
-          <span className="ff-strip__me" style={{ left: left(team.luck) }} />
-          <span className="ff-strip__lab">unlucky</span><span className="ff-strip__lab ff-strip__lab--r">lucky</span>
+        <div className="ff-strip" style={{ height: strip.height }}>
+          <span className="ff-strip__track" style={{ top: strip.mid - 3 }} />
+          <span className="ff-strip__zero" style={{ top: strip.mid - 11 }} />
+          {strip.dots.map(({ t, y }) => {
+            const pos = t.luck / span;
+            if (t === team) return <span key={t.roster_id} className="ff-strip__me" style={{ left: left(t.luck), top: y - 12 }} aria-hidden="true" />;
+            const side = pos < -0.5 ? " is-left" : pos > 0.5 ? " is-right" : "";
+            return (
+              <Link key={t.roster_id} className={`ff-strip__dot${side}`} style={{ left: left(t.luck), top: y - 7 }}
+                to={`${base}/${t.roster_id}?tab=luck`} aria-label={`${t.team}: ${signed(t.luck)} luck. Open their luck stats`}>
+                <span className="ff-strip__tip" aria-hidden="true">{t.team} <b>{signed(t.luck)}</b></span>
+              </Link>
+            );
+          })}
+          <span className="ff-strip__lab" aria-hidden="true">unlucky</span><span className="ff-strip__lab ff-strip__lab--r" aria-hidden="true">lucky</span>
         </div>
       </section>
       <section className="card ff-card">
@@ -371,7 +393,7 @@ export default function TeamPage() {
           <div className="ff-panel" role="tabpanel">
             {tab === "overview" && <Overview team={team} season={season} />}
             {tab === "games" && <Games team={team} season={season} base={base} />}
-            {tab === "luck" && <Luck team={team} season={season} />}
+            {tab === "luck" && <Luck team={team} season={season} base={base} />}
             {tab === "lineups" && <Lineups team={team} season={season} />}
             {tab === "injuries" && <Injuries team={team} />}
           </div>
