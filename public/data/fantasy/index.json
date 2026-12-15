@@ -1,0 +1,88 @@
+{
+ "updated": "2026-12-15T19:13:14Z",
+ "source": "Sleeper",
+ "leagues": [
+  {
+   "slug": "f1",
+   "name": "F1: Drive to Survive",
+   "seasons": [
+    {
+     "season": "2026",
+     "league_id": "1389347709390974976",
+     "status": "in_season",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": null
+    },
+    {
+     "season": "2025",
+     "league_id": "1248727391518334976",
+     "status": "complete",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": "Travis $cott"
+    },
+    {
+     "season": "2024",
+     "league_id": "1114235132480757760",
+     "status": "complete",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": "Arceus⚡️"
+    },
+    {
+     "season": "2023",
+     "league_id": "981805646100082688",
+     "status": "complete",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": "Griffith 🦅"
+    },
+    {
+     "season": "2022",
+     "league_id": "835614257008721920",
+     "status": "complete",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": "Black Bull corp(BBC)"
+    },
+    {
+     "season": "2021",
+     "league_id": "644484119731990528",
+     "status": "complete",
+     "teams": 10,
+     "weeks_played": 14,
+     "champion": "The Lightskinned Titan"
+    }
+   ]
+  },
+  {
+   "slug": "book-club",
+   "name": "Fantasy Book Club",
+   "seasons": [
+    {
+     "season": "2026",
+     "league_id": "1391897341589467136",
+     "status": "in_season",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": null
+    }
+   ]
+  },
+  {
+   "slug": "puppies",
+   "name": "Puppies Eat Nachos in Space",
+   "seasons": [
+    {
+     "season": "2025",
+     "league_id": "1244755158315843584",
+     "status": "complete",
+     "teams": 12,
+     "weeks_played": 14,
+     "champion": "erikfrias28"
+    }
+   ]
+  }
+ ]
+}

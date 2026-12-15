@@ -8,6 +8,9 @@ import TravelPage from "./pages/TravelPage";
 import ExtrasPage from "./pages/ExtrasPage";
 import FantasyPage from "./pages/FantasyPage";
 import PingPongPage from "./pages/PingPongPage";
+import LeaguesPage from "./pages/fantasy/LeaguesPage";
+import SeasonPage from "./pages/fantasy/SeasonPage";
+import TeamPage from "./pages/fantasy/TeamPage";
 import LotteryPage from "./pages/LotteryPage";
 const CardsPage = lazy(() => import("./pages/CardsPage"));
 const CardRoomPage = lazy(() => import("./pages/CardRoomPage"));
@@ -36,6 +39,10 @@ export default function App() {
           <Route path="/extras" element={<ExtrasPage />} />
           <Route path="/extras/fantasy" element={<FantasyPage />} />
           <Route path="/extras/fantasy/lottery" element={<LotteryPage />} />
+          <Route path="/extras/fantasy/leagues" element={<LeaguesPage />} />
+          <Route path="/extras/fantasy/leagues/:slug" element={<SeasonPage />} />
+          <Route path="/extras/fantasy/leagues/:slug/:season" element={<SeasonPage />} />
+          <Route path="/extras/fantasy/leagues/:slug/:season/:roster" element={<TeamPage />} />
           <Route path="/extras/cards" element={<CardsPage />} />
           <Route path="/extras/cards/:code" element={<CardRoomPage />} />
           <Route path="/extras/ping-pong" element={<PingPongPage />} />
