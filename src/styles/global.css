@@ -346,7 +346,7 @@ a.extra:hover { transform: translateY(-3px); }
 .ff-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .ff-strong { font-weight: 700; color: var(--fg); }
 .is-good { color: var(--green); } .is-bad { color: var(--red); }
-.ff-champ { color: var(--accent-text); } .ff-me { color: var(--link); }
+.ff-champ { color: var(--accent-text); }
 .ff-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .ff-head h1 { margin: 0; }
 .ff-status { margin: 4px 0 0; }
@@ -367,7 +367,6 @@ a.extra:hover { transform: translateY(-3px); }
 .ff-pill.is-active { border-color: var(--yellow); color: var(--accent-text); background: color-mix(in srgb, var(--yellow) 12%, transparent); }
 .ff-tr { display: grid; grid-template-columns: 22px minmax(0, 1fr) 58px 74px; gap: 10px; align-items: center; min-height: 58px; padding: 6px 8px; border-top: 1px solid var(--line); color: var(--fg); text-decoration: none; border-radius: 8px; }
 a.ff-tr:hover { background: var(--surface-2); }
-.ff-tr.is-me { background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .ff-tr--head { min-height: 0; border-top: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ff-pos { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .ff-team { display: flex; align-items: center; gap: 10px; min-width: 0; }

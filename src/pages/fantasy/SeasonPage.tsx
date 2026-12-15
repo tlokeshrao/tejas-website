@@ -104,13 +104,13 @@ export default function SeasonPage() {
               {sorted.map((t, i) => {
                 const value = sort === "allplay" ? pct(t.allplay_w, t.allplay_l) : pts(t.pf);
                 return (
-                  <Link key={t.roster_id} role="row" className={`ff-tr${t.is_me ? " is-me" : ""}`} to={`/extras/fantasy/leagues/${slug}/${year}/${t.roster_id}`}>
+                  <Link key={t.roster_id} role="row" className="ff-tr" to={`/extras/fantasy/leagues/${slug}/${year}/${t.roster_id}`}>
                     <span role="cell" className="ff-pos">{i + 1}</span>
                     <span role="cell" className="ff-team">
                       <TeamBrick id={t.roster_id} name={t.team} />
                       <span className="ff-team__text">
                         <span className="ff-team__name">{t.team}</span>
-                        <span className="ff-sub">{t.manager}{t.finish === 1 && <b className="ff-champ"> · Champion</b>}{t.is_me && <b className="ff-me"> · Tejas</b>}</span>
+                        <span className="ff-sub">{t.manager}{t.finish === 1 && <b className="ff-champ"> · Champion</b>}</span>
                       </span>
                     </span>
                     <span role="cell" className="ff-num ff-strong">{record(t.wins, t.losses, t.ties)}</span>
