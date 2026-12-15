@@ -32,6 +32,8 @@ export interface Injury {
   weeks: number[];
   missed: number;
   ppg: number | null;
+  ppg_from?: "last season";
+  points: number;
   joined_week?: number;
   joined_how?: "traded";
   left_week?: number;
@@ -195,7 +197,7 @@ export function injuryGames(team: Team) {
   return (team.injuries ?? []).reduce((a, i) => a + i.missed, 0);
 }
 
-/** Points lost to injury: each injured player's ppg times the games he missed while on the roster. */
+/** Points lost to injury: each injured player's ppg times the games he missed (see Injury). */
 export function injuryPoints(team: Team) {
-  return (team.injuries ?? []).reduce((a, i) => a + (i.ppg ?? 0) * i.missed, 0);
+  return (team.injuries ?? []).reduce((a, i) => a + (i.points ?? 0), 0);
 }
