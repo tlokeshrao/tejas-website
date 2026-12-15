@@ -50,6 +50,11 @@ export default function FantasyPage() {
       )}
 
       <div className="extras">
+        <Link className="card extra extra--yellow" to="/extras/fantasy/leagues">
+          <span className="tag">every season</span>
+          <h2>League stats</h2>
+          <p className="muted">Standings, luck, all-play records and lineup efficiency for each league and year.</p>
+        </Link>
         {open ? (
           <Link className="card extra extra--blue" to="/extras/fantasy/lottery">
             <span className="tag">open</span>
