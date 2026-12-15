@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, ordinal, weekSpan, pct, pts, rankOf, rateWeek, record, signed, useFantasyIndex, useSeason,
+  finishLabel, ordinal, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -110,8 +110,8 @@ function Overview({ team, season }: { team: Team; season: Season }) {
         </div>
         <div className="ff-weeks">
           {team.weeks.map((w) => {
-            const r = rateWeek(w.pf, team.avg, team.sd);
-            return <span key={w.week} className={`ff-wk is-${r.tone}${r.strong ? " is-strong" : ""}`} title={`Week ${w.week}: ${r.label}`}><small>{w.week}</small>{Math.round(w.pf)}</span>;
+            const r = normalcy(w.pf, team.avg, team.sd);
+            return <span key={w.week} className={`ff-wk is-${r.tone}${Math.abs(r.z) >= 1 ? " is-strong" : ""}`} title={`Week ${w.week}: ${r.label}`}><small>{w.week}</small>{Math.round(w.pf)}</span>;
           })}
         </div>
         <p className="ff-sub">Each week vs this team's own average: green above, red below.</p>
@@ -120,16 +120,34 @@ function Overview({ team, season }: { team: Team; season: Season }) {
   );
 }
 
+function Side({ name, score, avg, sd, n }: { name: string; score: number; avg: number; sd: number; n: Normalcy }) {
+  const pos = Math.max(0, Math.min(100, 50 + (n.z / 3) * 50));
+  return (
+    <div className={`ff-side is-${n.tone}`}>
+      <div className="ff-side__top">
+        <span className="ff-side__name">{name}</span>
+        <b>{n.label}</b>
+      </div>
+      <div className="ff-gauge" aria-hidden="true">
+        <span className="ff-gauge__band" /><span className="ff-gauge__mid" />
+        <span className="ff-gauge__mark" style={{ left: `${pos}%` }} />
+      </div>
+      <div className="ff-side__nums">
+        <span>{pts(score)} vs {pts(avg)} avg</span>
+        <span><b>{signed(score - avg)}</b> pts · <b>{signed(n.z, 2)}</b> SD</span>
+      </div>
+      <span className="sr-only">{`${signed(score - avg)} points and ${signed(n.z, 2)} standard deviations from ${name}'s average (SD ${pts(sd)})`}</span>
+    </div>
+  );
+}
+
 function Games({ team, season, base }: { team: Team; season: Season; base: string }) {
   const byId = new Map(season.teams.map((t) => [t.roster_id, t]));
-  const max = Math.max(...season.teams.flatMap((t) => t.weeks.map((w) => w.pf)));
   return (
     <>
       <p className="ff-label">Newest first · tap an opponent to open their team</p>
       {[...team.weeks].reverse().map((w) => {
         const opp = w.opp != null ? byId.get(w.opp) : undefined;
-        const mine = rateWeek(w.pf, team.avg, team.sd);
-        const theirs = opp && w.pa != null ? rateWeek(w.pa, opp.avg, opp.sd) : null;
         const margin = w.pa != null ? w.pf - w.pa : 0;
         const tone = margin > 0 ? "good" : margin < 0 ? "bad" : "flat";
         return (
@@ -141,30 +159,19 @@ function Games({ team, season, base }: { team: Team; season: Season; base: strin
                 {opp ? <Link to={`${base}/${opp.roster_id}?tab=games`}>vs {opp.team}</Link> : <span>Bye</span>}
               </div>
               <div className="ff-game__margin">
-                <div className={`ff-num ff-strong is-${tone}`}>{w.pa != null ? signed(margin) : ""}</div>
-                <div className="ff-sub">margin</div>
+                <div className="ff-num ff-strong">{pts(w.pf)}–{w.pa != null ? pts(w.pa) : "–"}</div>
+                <div className={`ff-sub ff-num is-${tone}`}>{w.pa != null ? `${signed(margin)} margin` : ""}</div>
               </div>
             </div>
-            <div className="ff-bars">
-              <div className="ff-barrow"><span className="ff-sub">{team.team}</span><span className="ff-track"><i style={{ width: `${(w.pf / max) * 100}%` }} /></span><span className={`ff-num${margin >= 0 ? " ff-strong" : ""}`}>{pts(w.pf)}</span></div>
-              {w.pa != null && <div className="ff-barrow"><span className="ff-sub">{opp?.team}</span><span className="ff-track ff-track--opp"><i style={{ width: `${(w.pa / max) * 100}%` }} /></span><span className={`ff-num${margin < 0 ? " ff-strong" : ""}`}>{pts(w.pa)}</span></div>}
-            </div>
-            <div className="ff-chips">
-              <div className={`ff-chip is-${mine.tone}${mine.strong ? " is-strong" : ""}`}>
-                <div className="ff-label">Own avg {pts(team.avg)}</div>
-                <b>{mine.label}</b> <span className="ff-num">{signed(w.pf - team.avg)}</span>
-              </div>
-              {theirs && opp && (
-                <div className={`ff-chip is-${theirs.tone}${theirs.strong ? " is-strong" : ""}`}>
-                  <div className="ff-label">Opp avg {pts(opp.avg)}</div>
-                  <b>{theirs.label}</b> <span className="ff-num">{signed(w.pa! - opp.avg)}</span>
-                </div>
-              )}
-            </div>
+            <Side name={team.team} score={w.pf} avg={team.avg} sd={team.sd} n={normalcy(w.pf, team.avg, team.sd)} />
+            {opp && w.pa != null && <Side name={opp.team} score={w.pa} avg={opp.avg} sd={opp.sd} n={normalcy(w.pa, opp.avg, opp.sd)} />}
           </article>
         );
       })}
-      <p className="muted ff-foot">Ratings compare a score with that team's own season average: Great is a standard deviation or more above it, Bad is a standard deviation or more below.</p>
+      <p className="muted ff-foot">
+        Each side is compared with that team's own season average. SD is how many standard deviations
+        the score was from that average; the shaded middle of each bar is within 1 SD (a normal week).
+      </p>
     </>
   );
 }
@@ -248,63 +255,22 @@ function Lineups({ team, season }: { team: Team; season: Season }) {
   );
 }
 
-function Injuries({ team, season }: { team: Team; season: Season }) {
-  const ts = season.teams, n = ts.length;
+function Injuries({ team }: { team: Team }) {
   const list = team.injuries ?? [];
-  const lost = team.injury_points ?? 0;
-  const counted = list.filter((i) => i.tier !== "minor");
-  const minor = list.filter((i) => i.tier === "minor");
   return (
     <>
       <section className="card ff-card">
         <div className="ff-card__head">
-          <div>
-            <div className={`ff-big${lost >= 60 ? " is-bad" : ""}`}>{pts(lost)}</div>
-            <div className="ff-sub">points lost to injuries</div>
-          </div>
-          <span className="chip">{ordinal(rankOf(ts, (t) => t.injury_points ?? 0, team))} most of {n}</span>
+          <h3>Injured while on this roster</h3>
+          <span className="chip">{list.reduce((a, i) => a + i.missed, 0)} games missed</span>
         </div>
-        <div className="ff-mini ff-mini--flat ff-mini--two">
-          <div><div className="ff-label">Major</div><div className="ff-mini__v">{list.filter((i) => i.tier === "major").length}</div></div>
-          <div><div className="ff-label">Significant</div><div className="ff-mini__v">{list.filter((i) => i.tier === "significant").length}</div></div>
-          <div><div className="ff-label">Games missed</div><div className="ff-mini__v">{list.reduce((a, i) => a + i.missed, 0)}</div></div>
-          <div><div className="ff-label">Losses flipped</div><div className="ff-mini__v">{team.injury_flips ?? 0}</div></div>
-        </div>
+        {list.length === 0 && <p className="muted">No injuries this season.</p>}
+        {list.map((i) => (
+          <Row key={i.player + i.weeks[0]} label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
+            sub={`${i.injury} · ${weekSpan(i.weeks)}`} value={`${i.missed} gm`} />
+        ))}
       </section>
-      {counted.length === 0 && <p className="muted">No major or significant injuries this season.</p>}
-      {counted.map((i) => (
-        <article key={i.player + i.weeks[0]} className="card ff-inj">
-          <div className="ff-inj__top">
-            <span className={`ff-tier is-${i.tier}`}>{i.tier}</span>
-            <div className="ff-inj__who">
-              <div className="ff-inj__name">{i.player} <span className="ff-sub">{i.pos}</span></div>
-              <div className="ff-sub">{i.injury} · {weekSpan(i.weeks)} · {i.missed} game{i.missed === 1 ? "" : "s"}</div>
-            </div>
-            <div className="ff-game__margin">
-              <div className="ff-num ff-strong">{pts(i.points_lost)}</div>
-              <div className="ff-sub">pts lost</div>
-            </div>
-          </div>
-          <div className="ff-inj__facts ff-sub">
-            <span>{pts(i.expected)} expected/wk</span>
-            <span>{pts(i.replacement)} replacement</span>
-            <span>started {Math.round(i.start_rate * 100)}%</span>
-            {i.flipped > 0 && <b className="is-bad">{i.flipped} loss{i.flipped === 1 ? "" : "es"} flipped</b>}
-          </div>
-        </article>
-      ))}
-      {minor.length > 0 && (
-        <section className="card ff-card">
-          <h3>Minor</h3>
-          {minor.map((i) => <Row key={i.player + i.weeks[0]} label={`${i.player} · ${i.pos}`} sub={`${i.injury} · ${weekSpan(i.weeks)} · ${i.missed} game${i.missed === 1 ? "" : "s"}`} value={pts(i.points_lost)} />)}
-        </section>
-      )}
-      <p className="muted ff-foot">
-        A week counts when the player's NFL team played and he sat with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early).
-        Each missed week costs his expected points minus a fringe starter at his position, times how often he was started.
-        The team that had him when he got hurt carries the whole absence. Major: 40+ points or 2+ flipped losses. Significant: 15+ points or a flipped loss.
-        A loss is flipped when the team lost by less than that week's cost.
-      </p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster. Byes and suspensions are left out.</p>
     </>
   );
 }
@@ -354,7 +320,7 @@ export default function TeamPage() {
             {tab === "games" && <Games team={team} season={season} base={base} />}
             {tab === "luck" && <Luck team={team} season={season} />}
             {tab === "lineups" && <Lineups team={team} season={season} />}
-            {tab === "injuries" && <Injuries team={team} season={season} />}
+            {tab === "injuries" && <Injuries team={team} />}
           </div>
         </>
       )}

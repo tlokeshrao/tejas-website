@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T19:13:14Z",
+ "updated": "2026-12-15T19:32:50Z",
  "source": "Sleeper",
  "leagues": [
   {
@@ -53,34 +53,6 @@
      "teams": 10,
      "weeks_played": 14,
      "champion": "The Lightskinned Titan"
-    }
-   ]
-  },
-  {
-   "slug": "book-club",
-   "name": "Fantasy Book Club",
-   "seasons": [
-    {
-     "season": "2026",
-     "league_id": "1391897341589467136",
-     "status": "in_season",
-     "teams": 12,
-     "weeks_played": 14,
-     "champion": null
-    }
-   ]
-  },
-  {
-   "slug": "puppies",
-   "name": "Puppies Eat Nachos in Space",
-   "seasons": [
-    {
-     "season": "2025",
-     "league_id": "1244755158315843584",
-     "status": "complete",
-     "teams": 12,
-     "weeks_played": 14,
-     "champion": "erikfrias28"
     }
    ]
   }

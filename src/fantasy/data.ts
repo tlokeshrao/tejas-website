@@ -31,13 +31,6 @@ export interface Injury {
   injury: string;
   weeks: number[];
   missed: number;
-  expected: number;
-  replacement: number;
-  start_rate: number;
-  per_week: number;
-  points_lost: number;
-  flipped: number;
-  tier: "major" | "significant" | "minor";
 }
 export interface Team {
   roster_id: number;
@@ -56,8 +49,6 @@ export interface Team {
   rank: number;
   finish: number | null;
   injuries?: Injury[];
-  injury_points?: number;
-  injury_flips?: number;
 }
 export interface Season {
   league_id: string;
@@ -125,15 +116,13 @@ export function rankOf(teams: Team[], pick: (t: Team) => number, team: Team, low
 }
 
 export type Tone = "good" | "bad" | "flat";
-export interface Rating { label: string; tone: Tone; strong: boolean }
-/** How a score compares with the team's own season average, in standard deviations. */
-export function rateWeek(score: number, avg: number, sd: number): Rating {
+export interface Normalcy { label: string; tone: Tone; z: number }
+/** How normal a score was for that team: standard deviations from its own season average. */
+export function normalcy(score: number, avg: number, sd: number): Normalcy {
   const z = sd ? (score - avg) / sd : 0;
-  if (z >= 1) return { label: "Great", tone: "good", strong: true };
-  if (z >= 0.35) return { label: "Good", tone: "good", strong: false };
-  if (z > -0.35) return { label: "Normal", tone: "flat", strong: false };
-  if (z > -1) return { label: "Off", tone: "bad", strong: false };
-  return { label: "Bad", tone: "bad", strong: true };
+  const a = Math.abs(z);
+  const label = a < 0.5 ? "Normal" : a < 1 ? (z > 0 ? "Above normal" : "Below normal") : a < 2 ? (z > 0 ? "Well above" : "Well below") : (z > 0 ? "Way above" : "Way below");
+  return { label, tone: a < 0.5 ? "flat" : z > 0 ? "good" : "bad", z };
 }
 
 export function seasonStatus(s: Season, champion?: Team | null) {
@@ -157,9 +146,14 @@ export function initials(name: string) {
   return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase();
 }
 
-/** "Wk 5–13" style label for a list of weeks (gaps from byes shown as ranges). */
+/** "Wk 1–4, 6, 9–11": consecutive weeks joined into ranges. */
 export function weekSpan(weeks: number[]) {
-  if (!weeks.length) return "";
-  const a = weeks[0], b = weeks[weeks.length - 1];
-  return a === b ? `Wk ${a}` : `Wk ${a}–${b}`;
+  const parts: string[] = [];
+  for (let i = 0; i < weeks.length; i++) {
+    let j = i;
+    while (j + 1 < weeks.length && weeks[j + 1] === weeks[j] + 1) j++;
+    parts.push(j > i ? `${weeks[i]}–${weeks[j]}` : String(weeks[i]));
+    i = j;
+  }
+  return parts.length ? `Wk ${parts.join(", ")}` : "";
 }
