@@ -94,7 +94,7 @@ function Overview({ team, season }: { team: Team; season: Season }) {
         <Stat label="Games missed to injury" value={String(injuryGames(team))}
           sub={`${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
         <Stat label="Points lost to injury" value={pts(injuryPoints(team))}
-          sub={`above replacement · ${ordinal(rankOf(ts, injuryPoints, team))} most`} />
+          sub={`vs his team's lineup · ${ordinal(rankOf(ts, injuryPoints, team))} most`} />
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
@@ -349,7 +349,7 @@ function Injuries({ team, season }: { team: Team; season: Season }) {
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included). If it dropped him while hurt, it keeps being charged until another team picks him up. Trades are noted, and games after a trade count for the new team. ppg is his season average in games he played, league scoring; if he played fewer than 5 games this season, it's his last 5 games (reaching back to last season, skipping a game he left hurt). Points lost = (ppg − replacement level at his position) × games missed, never below 0, so only what a fill-in couldn't match counts; the list is sorted by it. Replacement level is the average ppg of the players around the league's starter cutoff at that position (flex spots go to the best RB, WR and TE left){repl.length > 0 && <>: {repl.map(([p, v]) => `${p} ${v.toFixed(1)}`).join(", ")}</>}. Injuries worth 0 points (no better than a fill-in) aren't listed or counted. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included). If it dropped him while hurt, it keeps being charged until another team picks him up. Trades are noted, and games after a trade count for the new team. ppg is his season average in games he played, league scoring; if he played fewer than 5 games this season, it's his last 5 games (reaching back to last season, skipping a game he left hurt). Points lost: for each missed week, the team's best lineup (everyone ranked by ppg, from players who played that week) with him minus without him, so a backup behind a healthy starter costs nothing. His fill-in is never counted as worse than a replacement-level player at his position; the list is sorted by points lost. Replacement level is the average ppg of the players around the league's starter cutoff at that position (flex spots go to the best RB, WR and TE left){repl.length > 0 && <>: {repl.map(([p, v]) => `${p} ${v.toFixed(1)}`).join(", ")}</>}. Injuries worth 0 points (no better than a fill-in) aren't listed or counted. Byes and suspensions are left out.</p>
     </>
   );
 }

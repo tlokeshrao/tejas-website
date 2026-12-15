@@ -121,12 +121,12 @@ export default function SeasonPage() {
             </div>
           </section>
 
-          <Boards season={season} base={`/extras/fantasy/leagues/${slug}/${year}`} />
-
           <section className="card ff-card" aria-labelledby="ff-week">
             <h2 id="ff-week">Week by week</h2>
             <WeekChart season={season} />
           </section>
+
+          <Boards season={season} base={`/extras/fantasy/leagues/${slug}/${year}`} />
 
           <section className="card ff-card" aria-labelledby="ff-leaders">
             <h2 id="ff-leaders">Leaders</h2>
@@ -217,52 +217,65 @@ function WeekChart({ season }: { season: Season }) {
 }
 
 type BoardKey = "luck" | "lineups" | "injuries";
-const BOARDS: { key: BoardKey; label: string; cols: [string, string]; note: string }[] = [
-  { key: "luck", label: "Luck", cols: ["Luck", "Close"], note: "Luck is wins minus all-play expected wins. Close is the record in games decided by under {close} points." },
-  { key: "lineups", label: "Lineups", cols: ["Set", "Bench"], note: "Set is points scored as a share of the best possible lineup. Bench is points left on the bench." },
-  { key: "injuries", label: "Injuries", cols: ["Pts lost", "Games"], note: "Points lost adds up, for each injured player, his ppg above a replacement-level player at his position × games missed (see a team's Injuries tab)." },
+const BOARDS: { key: BoardKey; label: string; note: string }[] = [
+  { key: "luck", label: "Luck", note: "Luck is wins minus all-play expected wins (bar right of center = lucky). Close games are decided by under {close} points." },
+  { key: "lineups", label: "Lineups", note: "Share of the best possible lineup's points each team actually scored." },
+  { key: "injuries", label: "Injuries", note: "Points lost adds up, for each injured player, how much worse the team's best lineup was each week he missed (see a team's Injuries tab)." },
 ];
 
 function Boards({ season, base }: { season: Season; base: string }) {
   const [key, setKey] = useState<BoardKey>("luck");
   const board = BOARDS.find((b) => b.key === key)!;
   const eff = (t: Team) => (t.optimal ? t.pf / t.optimal : 0);
-  const rows = [...season.teams].sort((a, b) =>
-    key === "luck" ? b.luck - a.luck : key === "lineups" ? eff(b) - eff(a) : injuryPoints(b) - injuryPoints(a));
-  const cells = (t: Team): [string, string] =>
-    key === "luck" ? [signed(t.luck), record(t.close_w, t.close_l)]
-      : key === "lineups" ? [`${Math.round(eff(t) * 100)}%`, pts(t.optimal - t.pf)]
-        : [pts(injuryPoints(t)), String(injuryGames(t))];
+  const metric = (t: Team) => (key === "luck" ? t.luck : key === "lineups" ? eff(t) : injuryPoints(t));
+  const rows = [...season.teams].sort((a, b) => metric(b) - metric(a));
+  const vals = rows.map(metric);
+  const span = key === "luck" ? Math.max(...vals.map(Math.abs), 0.1) : 0;
+  const lo = key === "lineups" ? Math.min(...vals) - 0.02 : 0;
+  const hi = Math.max(...vals, lo + 0.01);
+  const shown = (t: Team) => (key === "luck" ? signed(t.luck) : key === "lineups" ? `${Math.round(eff(t) * 100)}%` : pts(injuryPoints(t)));
+  const extra = (t: Team) => (key === "luck" ? `${record(t.close_w, t.close_l)} in close games`
+    : key === "lineups" ? `${pts(t.optimal - t.pf)} left on bench` : `${injuryGames(t)} games missed`);
+  const bar = (t: Team) => {
+    const v = metric(t);
+    if (key === "luck") {
+      const w = (Math.abs(v) / span) * 50;
+      return { left: `${v >= 0 ? 50 : 50 - w}%`, width: `${w}%` };
+    }
+    return { left: "0%", width: `${Math.max(2, ((v - lo) / (hi - lo)) * 100)}%` };
+  };
   return (
-    <section className="card ff-card" aria-labelledby="ff-boards">
+    <section className="card ff-card ff-lb" aria-labelledby="ff-boards">
       <div className="ff-card__head">
         <h2 id="ff-boards">Leaderboards</h2>
-        <div className="ff-pills" role="group" aria-label="Leaderboard">
-          {BOARDS.map((b) => (
-            <button key={b.key} type="button" className={`ff-pill${key === b.key ? " is-active" : ""}`} aria-pressed={key === b.key} onClick={() => setKey(b.key)}>{b.label}</button>
-          ))}
-        </div>
       </div>
-      <div className="ff-table" role="table" aria-label={`${board.label} leaderboard`}>
-        <div className="ff-tr ff-tr--head" role="row">
-          <span role="columnheader">#</span><span role="columnheader">Team</span>
-          <span role="columnheader" className="ff-num">{board.cols[0]}</span><span role="columnheader" className="ff-num">{board.cols[1]}</span>
-        </div>
+      <div className="ff-seg" role="tablist" aria-label="Leaderboard">
+        {BOARDS.map((b) => (
+          <button key={b.key} type="button" role="tab" aria-selected={key === b.key}
+            className={`ff-seg__btn${key === b.key ? " is-active" : ""}`} onClick={() => setKey(b.key)}>{b.label}</button>
+        ))}
+      </div>
+      <ol className="ff-lb__list" aria-label={`${board.label} leaderboard`}>
         {rows.map((t, i) => {
-          const [a, b] = cells(t);
+          const v = metric(t);
+          const tone = key === "luck" ? (v >= 0 ? "is-good" : "is-bad") : key === "injuries" ? "is-bad" : "is-good";
           return (
-            <Link key={t.roster_id} role="row" className="ff-tr" to={`${base}/${t.roster_id}?tab=${key}`}>
-              <span role="cell" className="ff-pos">{i + 1}</span>
-              <span role="cell" className="ff-team">
-                <TeamBrick id={t.roster_id} name={t.team} />
-                <span className="ff-team__text"><span className="ff-team__name">{t.team}</span><span className="ff-sub">{t.manager}</span></span>
-              </span>
-              <span role="cell" className="ff-num ff-strong">{a}</span>
-              <span role="cell" className="ff-num">{b}</span>
-            </Link>
+            <li key={t.roster_id}>
+              <Link className="ff-lb__row" to={`${base}/${t.roster_id}?tab=${key}`}>
+                <span className="ff-lb__rank">{i + 1}</span>
+                <span className="ff-lb__main">
+                  <span className="ff-lb__top">
+                    <span className="ff-lb__name">{t.team}</span>
+                    <span className="ff-lb__val">{shown(t)}</span>
+                  </span>
+                  <span className={`ff-lb__track${key === "luck" ? " is-split" : ""}`}><i className={tone} style={bar(t)} /></span>
+                  <span className="ff-sub">{extra(t)}</span>
+                </span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ol>
       <p className="muted ff-sub ff-board-note">{board.note.replace("{close}", String(season.close_margin ?? 10))}</p>
     </section>
   );
