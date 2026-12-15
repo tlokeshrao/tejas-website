@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
-  longestStreak, pct, pts, record, seasonStatus, signed, useFantasyIndex, useSeason, type Season, type Team,
+  injuryGames, longestStreak, pct, pts, record, seasonStatus, signed, useFantasyIndex, useSeason, type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
 import { Crumbs, Loading, Row, TeamBrick } from "./Common";
@@ -82,7 +82,7 @@ export default function SeasonPage() {
         <>
           <div className="ff-mini">
             <div><div className="ff-label">Avg score</div><div className="ff-mini__v">{pts(all.reduce((a, b) => a + b, 0) / all.length)}</div></div>
-            <div><div className="ff-label">Top-half line</div><div className="ff-mini__v">{pts(season.medians.reduce((a, b) => a + b, 0) / Math.max(1, season.medians.length))}</div></div>
+            <div><div className="ff-label">Median</div><div className="ff-mini__v">{pts([...all].sort((a, b) => a - b)[Math.floor(all.length / 2)])}</div></div>
             <div><div className="ff-label">Weeks</div><div className="ff-mini__v">{season.weeks_played}</div></div>
             <div><div className="ff-label">Teams</div><div className="ff-mini__v">{season.teams_count}</div></div>
           </div>
@@ -175,6 +175,8 @@ function leaderRows(season: Season) {
     r("Most points left on bench", best((t) => t.optimal - t.pf), pts(best((t) => t.optimal - t.pf).optimal - best((t) => t.optimal - t.pf).pf)),
     r("Longest win streak", winS, `${longestStreak(winS, "W")} W`),
     r("Longest losing streak", lossS, `${longestStreak(lossS, "L")} L`),
+    r("Most games missed to injury", best(injuryGames), `${injuryGames(best(injuryGames))} gm`),
+    r("Fewest games missed to injury", best(injuryGames, true), `${injuryGames(best(injuryGames, true))} gm`),
   ].map((x) => (x.label === "Most consistent" ? { ...x, sub: `${x.sub} · smallest spread week to week` } : x.label === "Best lineup setter" ? { ...x, sub: `${x.sub} · share of best possible lineup` } : x));
 }
 
@@ -196,7 +198,7 @@ function WeekChart({ season }: { season: Season }) {
   const ticks = Array.from({ length: Math.floor((max - min) / 25) + 1 }, (_, i) => min + i * 25).filter((v, i, a) => a.length <= 6 || i % 2 === 0);
   return (
     <>
-      <svg className="ff-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each week's high score, top-half line and low score">
+      <svg className="ff-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each week's high, median and low score">
         {ticks.map((v) => (
           <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="ff-grid" /><text x={L - 6} y={y(v) + 6} textAnchor="end" className="ff-axis">{v}</text></g>
         ))}
@@ -206,7 +208,7 @@ function WeekChart({ season }: { season: Season }) {
         <path d={line((r) => r.med)} className="ff-chart__med" />
         {rows.map((r, i) => (weeks.length <= 10 || i % 2 === 0) && <text key={r.wk} x={x(i)} y={H - 8} textAnchor="middle" className="ff-axis">{r.wk}</text>)}
       </svg>
-      <div className="ff-legend"><span><i className="ff-key ff-key--hi" />High</span><span><i className="ff-key ff-key--median" />Top-half line</span><span><i className="ff-key ff-key--lo" />Low</span></div>
+      <div className="ff-legend"><span><i className="ff-key ff-key--hi" />High</span><span><i className="ff-key ff-key--median" />Median</span><span><i className="ff-key ff-key--lo" />Low</span></div>
     </>
   );
 }

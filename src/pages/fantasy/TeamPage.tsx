@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
+  finishLabel, injuryGames, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -36,7 +36,7 @@ function ScoreChart({ team }: { team: Team }) {
   const { lo, hi, y } = scale([...weeks.map((w) => w.pf), ...meds]);
   const x = (i: number) => L + (W - L - R) * (weeks.length > 1 ? i / (weeks.length - 1) : 0.5);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="ff-chart" role="img" aria-label={`${team.team} weekly score against the line for a top-half score`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="ff-chart" role="img" aria-label={`${team.team} weekly score against the league median`}>
       {ticks(lo, hi).map((v) => (
         <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="ff-grid" /><text x={L - 8} y={y(v) + 6} textAnchor="end" className="ff-axis">{v}</text></g>
       ))}
@@ -44,7 +44,7 @@ function ScoreChart({ team }: { team: Team }) {
       <polyline points={weeks.map((w, i) => `${x(i)},${y(w.pf)}`).join(" ")} className="ff-line" />
       {weeks.map((w, i) => (
         <g key={w.week}>
-          <circle cx={x(i)} cy={y(w.pf)} r={8} className={w.result === "W" ? "ff-dot is-win" : "ff-dot"}><title>{`Week ${w.week}: ${pts(w.pf)} (${w.result ?? "-"}), top-half line ${pts(w.median)}`}</title></circle>
+          <circle cx={x(i)} cy={y(w.pf)} r={8} className={w.result === "W" ? "ff-dot is-win" : "ff-dot"}><title>{`Week ${w.week}: ${pts(w.pf)} (${w.result ?? "-"}), median ${pts(w.median)}`}</title></circle>
           <text x={x(i)} y={H - 6} textAnchor="middle" className="ff-axis">{w.week}</text>
         </g>
       ))}
@@ -82,19 +82,24 @@ function LineupChart({ team }: { team: Team }) {
 
 function Overview({ team, season }: { team: Team; season: Season }) {
   const ts = season.teams, n = ts.length, g = team.weeks.length;
+  const medDiff = team.weeks.reduce((a, w) => a + w.pf - w.median, 0) / g;
   const scores = team.weeks.map((w) => w.pf);
   return (
     <>
       <div className="ff-grid2">
         <Stat label="Points for" value={pts(team.pf)} sub={`#${rankOf(ts, (t) => t.pf, team)} of ${n} · ${pts(team.avg)}/wk`} />
         <Stat label="Points against" value={pts(team.pa)} sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} fewest · ${pts(team.pa / g)}/wk`} />
-        <Stat label="Top-half weeks" value={`${team.median_w} of ${team.median_w + team.median_l}`} sub="weeks scoring in the top half of the league" />
+        <Stat label="Vs. median" value={record(team.median_w, team.median_l)} sub={`${signed(medDiff)} pts/wk vs median`} />
         <Stat label="All-play" value={record(team.allplay_w, team.allplay_l)} sub={`${pct(team.allplay_w, team.allplay_l)} · #${rankOf(ts, (t) => t.allplay_w, team)} of ${n}`} />
+        <div className="ff-span2">
+          <Stat label="Games missed to injury" value={String(injuryGames(team))}
+            sub={`on the roster but out injured · ${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
+        </div>
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
-          <h3>Score vs top half</h3>
-          <div className="ff-legend"><span><i className="ff-key" />Score</span><span><i className="ff-key ff-key--median" />Top-half line</span></div>
+          <h3>Score vs league median</h3>
+          <div className="ff-legend"><span><i className="ff-key" />Score</span><span><i className="ff-key ff-key--median" />Median</span></div>
         </div>
         <ScoreChart team={team} />
         <p className="ff-sub">Filled dot = win · hollow = loss</p>
@@ -227,14 +232,14 @@ function Luck({ team, season }: { team: Team; season: Season }) {
       <section className="card ff-card">
         <h3>Record, four ways</h3>
         <Row label="Actual" value={record(team.wins, team.losses, team.ties)} />
-        <Row label="Top half" sub="a win for each week in the top half of scores" value={record(team.median_w, team.median_l)} />
+        <Row label="Vs. league median" sub="a win for beating that week's median score" value={record(team.median_w, team.median_l)} />
         <Row label="All-play" sub={`vs every team every week · ${team.expected_w.toFixed(1)} expected wins`} value={record(team.allplay_w, team.allplay_l)} />
         <Row label="Pythagorean" sub="expected wins from points for and against" value={`${team.pythag_w.toFixed(1)} W`} />
       </section>
       <section className="card ff-card">
         <h3>Could have gone the other way</h3>
-        <Row label="Wins with a bottom-half score" value={luckyW} />
-        <Row label="Losses with a top-half score" value={unluckyL} />
+        <Row label="Wins while below the median" sub="won with a bottom-half score" value={luckyW} />
+        <Row label="Losses while above the median" sub="lost with a top-half score" value={unluckyL} />
         <Row label="Losses with a top-3 score" value={topLosses} />
         <Row label="Wins with a bottom-3 score" value={bottomWins} />
         <Row label="Close games" sub="decided by under 10" value={record(team.close_w, team.close_l)} />
@@ -302,15 +307,21 @@ function Injuries({ team }: { team: Team }) {
           <span className="chip">{list.reduce((a, i) => a + i.missed, 0)} games missed</span>
         </div>
         {list.length === 0 && <p className="muted">No injuries this season.</p>}
-        {list.map((i) => (
-          <Row key={i.player + i.weeks[0]} label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
-            sub={<>
-              {i.injury} · {weekSpan(i.weeks)}
-              {i.left_how && <><br /><span className="ff-left">{i.left_how === "traded" ? "Traded" : "Dropped"} in week {i.left_week} while out{i.missed_after ? `, missed ${i.missed_after} more` : ""}</span></>}
-            </>} value={`${i.missed} gm`} />
-        ))}
+        {list.map((i) => {
+          const moves = [
+            i.joined_how && `Traded for in week ${i.joined_week}`,
+            i.left_how && `${i.left_how === "traded" ? "Traded away" : "Dropped"} in week ${i.left_week}${i.missed_after ? ` while out, missed ${i.missed_after} more` : ""}`,
+          ].filter(Boolean).join(" · ");
+          return (
+            <Row key={i.player + i.weeks[0]} label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
+              sub={<>
+                {i.injury} · {weekSpan(i.weeks)} · {i.missed} {i.missed === 1 ? "game" : "games"}
+                {moves && <><br /><span className="ff-left">{moves}</span></>}
+              </>} value={i.ppg != null ? `${i.ppg.toFixed(1)} ppg` : "–"} />
+          );
+        })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Games count only while he was on the roster; if he was dropped or traded while still out, it says so. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by the points per game he was averaging before the injury (league scoring). Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
     </>
   );
 }
