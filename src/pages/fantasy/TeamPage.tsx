@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, ordinal, pct, pts, rankOf, rateWeek, record, signed, useFantasyIndex, useSeason,
+  finishLabel, ordinal, weekSpan, pct, pts, rankOf, rateWeek, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -11,12 +11,13 @@ const TABS = [
   { key: "games", label: "Games" },
   { key: "luck", label: "Luck" },
   { key: "lineups", label: "Lineups" },
+  { key: "injuries", label: "Injuries" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
 // ---------- charts (plain SVG, colors from CSS)
 
-const W = 640, H = 230, L = 40, R = 12, T = 14, B = 28;
+const W = 640, H = 260, L = 52, R = 14, T = 16, B = 34;
 function scale(values: number[], pad = 10) {
   const lo = Math.floor((Math.min(...values) - pad) / 20) * 20;
   const hi = Math.ceil((Math.max(...values) + pad) / 20) * 20;
@@ -37,14 +38,14 @@ function ScoreChart({ team }: { team: Team }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="ff-chart" role="img" aria-label={`${team.team} weekly score against the league median`}>
       {ticks(lo, hi).map((v) => (
-        <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="ff-grid" /><text x={L - 8} y={y(v) + 4} textAnchor="end" className="ff-axis">{v}</text></g>
+        <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="ff-grid" /><text x={L - 8} y={y(v) + 6} textAnchor="end" className="ff-axis">{v}</text></g>
       ))}
       <polyline points={meds.map((v, i) => `${x(i)},${y(v)}`).join(" ")} className="ff-line--median" />
       <polyline points={weeks.map((w, i) => `${x(i)},${y(w.pf)}`).join(" ")} className="ff-line" />
       {weeks.map((w, i) => (
         <g key={w.week}>
-          <circle cx={x(i)} cy={y(w.pf)} r={6} className={w.result === "W" ? "ff-dot is-win" : "ff-dot"}><title>{`Week ${w.week}: ${pts(w.pf)} (${w.result ?? "-"}), median ${pts(w.median)}`}</title></circle>
-          <text x={x(i)} y={H - 8} textAnchor="middle" className="ff-axis">{w.week}</text>
+          <circle cx={x(i)} cy={y(w.pf)} r={8} className={w.result === "W" ? "ff-dot is-win" : "ff-dot"}><title>{`Week ${w.week}: ${pts(w.pf)} (${w.result ?? "-"}), median ${pts(w.median)}`}</title></circle>
+          <text x={x(i)} y={H - 6} textAnchor="middle" className="ff-axis">{w.week}</text>
         </g>
       ))}
     </svg>
@@ -60,7 +61,7 @@ function LineupChart({ team }: { team: Team }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="ff-chart" role="img" aria-label={`${team.team} points scored and left on the bench each week`}>
       {ticks(lo, hi).map((v) => (
-        <g key={v}><line x1={L} x2={W - R} y1={yy(v)} y2={yy(v)} className="ff-grid" /><text x={L - 8} y={yy(v) + 4} textAnchor="end" className="ff-axis">{v}</text></g>
+        <g key={v}><line x1={L} x2={W - R} y1={yy(v)} y2={yy(v)} className="ff-grid" /><text x={L - 8} y={yy(v) + 6} textAnchor="end" className="ff-axis">{v}</text></g>
       ))}
       {weeks.map((w, i) => {
         const bx = L + i * bw + bw * 0.15, ww = bw * 0.7;
@@ -69,7 +70,7 @@ function LineupChart({ team }: { team: Team }) {
             <rect x={bx} y={yy(w.pf)} width={ww} height={yy(0) - yy(w.pf)} className="ff-bar" />
             <rect x={bx} y={yy(w.optimal)} width={ww} height={Math.max(0, yy(w.pf) - yy(w.optimal))} className="ff-bar--left" />
             <title>{`Week ${w.week}: ${pts(w.pf)} of ${pts(w.optimal)} possible`}</title>
-            <text x={bx + ww / 2} y={H - 8} textAnchor="middle" className="ff-axis">{w.week}</text>
+            <text x={bx + ww / 2} y={H - 6} textAnchor="middle" className="ff-axis">{w.week}</text>
           </g>
         );
       })}
@@ -247,6 +248,67 @@ function Lineups({ team, season }: { team: Team; season: Season }) {
   );
 }
 
+function Injuries({ team, season }: { team: Team; season: Season }) {
+  const ts = season.teams, n = ts.length;
+  const list = team.injuries ?? [];
+  const lost = team.injury_points ?? 0;
+  const counted = list.filter((i) => i.tier !== "minor");
+  const minor = list.filter((i) => i.tier === "minor");
+  return (
+    <>
+      <section className="card ff-card">
+        <div className="ff-card__head">
+          <div>
+            <div className={`ff-big${lost >= 60 ? " is-bad" : ""}`}>{pts(lost)}</div>
+            <div className="ff-sub">points lost to injuries</div>
+          </div>
+          <span className="chip">{ordinal(rankOf(ts, (t) => t.injury_points ?? 0, team))} most of {n}</span>
+        </div>
+        <div className="ff-mini ff-mini--flat ff-mini--two">
+          <div><div className="ff-label">Major</div><div className="ff-mini__v">{list.filter((i) => i.tier === "major").length}</div></div>
+          <div><div className="ff-label">Significant</div><div className="ff-mini__v">{list.filter((i) => i.tier === "significant").length}</div></div>
+          <div><div className="ff-label">Games missed</div><div className="ff-mini__v">{list.reduce((a, i) => a + i.missed, 0)}</div></div>
+          <div><div className="ff-label">Losses flipped</div><div className="ff-mini__v">{team.injury_flips ?? 0}</div></div>
+        </div>
+      </section>
+      {counted.length === 0 && <p className="muted">No major or significant injuries this season.</p>}
+      {counted.map((i) => (
+        <article key={i.player + i.weeks[0]} className="card ff-inj">
+          <div className="ff-inj__top">
+            <span className={`ff-tier is-${i.tier}`}>{i.tier}</span>
+            <div className="ff-inj__who">
+              <div className="ff-inj__name">{i.player} <span className="ff-sub">{i.pos}</span></div>
+              <div className="ff-sub">{i.injury} · {weekSpan(i.weeks)} · {i.missed} game{i.missed === 1 ? "" : "s"}</div>
+            </div>
+            <div className="ff-game__margin">
+              <div className="ff-num ff-strong">{pts(i.points_lost)}</div>
+              <div className="ff-sub">pts lost</div>
+            </div>
+          </div>
+          <div className="ff-inj__facts ff-sub">
+            <span>{pts(i.expected)} expected/wk</span>
+            <span>{pts(i.replacement)} replacement</span>
+            <span>started {Math.round(i.start_rate * 100)}%</span>
+            {i.flipped > 0 && <b className="is-bad">{i.flipped} loss{i.flipped === 1 ? "" : "es"} flipped</b>}
+          </div>
+        </article>
+      ))}
+      {minor.length > 0 && (
+        <section className="card ff-card">
+          <h3>Minor</h3>
+          {minor.map((i) => <Row key={i.player + i.weeks[0]} label={`${i.player} · ${i.pos}`} sub={`${i.injury} · ${weekSpan(i.weeks)} · ${i.missed} game${i.missed === 1 ? "" : "s"}`} value={pts(i.points_lost)} />)}
+        </section>
+      )}
+      <p className="muted ff-foot">
+        A week counts when the player's NFL team played and he sat with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early).
+        Each missed week costs his expected points minus a fringe starter at his position, times how often he was started.
+        The team that had him when he got hurt carries the whole absence. Major: 40+ points or 2+ flipped losses. Significant: 15+ points or a flipped loss.
+        A loss is flipped when the team lost by less than that week's cost.
+      </p>
+    </>
+  );
+}
+
 export default function TeamPage() {
   const { slug = "", season: year = "", roster = "" } = useParams();
   const [params, setParams] = useSearchParams();
@@ -292,6 +354,7 @@ export default function TeamPage() {
             {tab === "games" && <Games team={team} season={season} base={base} />}
             {tab === "luck" && <Luck team={team} season={season} />}
             {tab === "lineups" && <Lineups team={team} season={season} />}
+            {tab === "injuries" && <Injuries team={team} season={season} />}
           </div>
         </>
       )}

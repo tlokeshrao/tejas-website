@@ -6,18 +6,20 @@ import {
 import { useTitle } from "../../useTitle";
 import { Crumbs, Loading, Row, TeamBrick } from "./Common";
 
-type SortKey = "rank" | "pf" | "allplay" | "luck";
+type SortKey = "rank" | "pf" | "allplay" | "luck" | "injuries";
 const SORTS: { key: SortKey; label: string; col: string }[] = [
   { key: "rank", label: "Standings", col: "PF" },
   { key: "pf", label: "Points for", col: "PF" },
   { key: "allplay", label: "All-play", col: "All-play" },
   { key: "luck", label: "Luck", col: "Luck" },
+  { key: "injuries", label: "Injuries", col: "Inj. pts" },
 ];
 const sorters: Record<SortKey, (a: Team, b: Team) => number> = {
   rank: (a, b) => a.rank - b.rank,
   pf: (a, b) => b.pf - a.pf,
   allplay: (a, b) => b.allplay_w / (b.allplay_w + b.allplay_l) - a.allplay_w / (a.allplay_w + a.allplay_l),
   luck: (a, b) => b.luck - a.luck,
+  injuries: (a, b) => (b.injury_points ?? 0) - (a.injury_points ?? 0),
 };
 
 export default function SeasonPage() {
@@ -42,6 +44,8 @@ export default function SeasonPage() {
     const lucky = season.teams.reduce((a, b) => (b.luck > a.luck ? b : a));
     const unlucky = season.teams.reduce((a, b) => (b.luck < a.luck ? b : a));
     const opp = (id: number | null) => (id == null ? "" : byId.get(id)?.team ?? "");
+    const hurt = season.teams.reduce((a, b) => ((b.injury_points ?? 0) > (a.injury_points ?? 0) ? b : a));
+    const worst = season.teams.flatMap((t) => (t.injuries ?? []).map((i) => ({ t, i }))).sort((a, b) => b.i.points_lost - a.i.points_lost)[0];
     return [
       { label: "Highest score", value: pts(hi.w.pf), sub: `${hi.t.team} · week ${hi.w.week}` },
       { label: "Lowest score", value: pts(lo.w.pf), sub: `${lo.t.team} · week ${lo.w.week}` },
@@ -49,6 +53,8 @@ export default function SeasonPage() {
       close && { label: "Closest game", value: signed(close.w.pf - close.w.pa!, 2), sub: `${close.t.team} over ${opp(close.w.opp)} · week ${close.w.week}` },
       { label: "Luckiest", value: signed(lucky.luck), sub: `${lucky.team} · wins vs all-play` },
       { label: "Unluckiest", value: signed(unlucky.luck), sub: `${unlucky.team} · wins vs all-play` },
+      (hurt.injury_points ?? 0) > 0 && { label: "Most points lost to injury", value: pts(hurt.injury_points ?? 0), sub: hurt.team },
+      worst && { label: "Costliest injury", value: pts(worst.i.points_lost), sub: `${worst.i.player} · ${worst.t.team} · ${worst.i.missed} games` },
     ].filter(Boolean) as { label: string; value: string; sub: string }[];
   }, [season]);
 
@@ -106,7 +112,8 @@ export default function SeasonPage() {
                 <span role="columnheader" className="ff-num">W–L</span><span role="columnheader" className="ff-num">{col}</span>
               </div>
               {sorted.map((t, i) => {
-                const value = sort === "allplay" ? pct(t.allplay_w, t.allplay_l) : sort === "luck" ? signed(t.luck) : pts(t.pf);
+                const value = sort === "allplay" ? pct(t.allplay_w, t.allplay_l) : sort === "luck" ? signed(t.luck)
+                  : sort === "injuries" ? pts(t.injury_points ?? 0) : pts(t.pf);
                 const tone = sort === "luck" ? (t.luck > 0.5 ? " is-good" : t.luck < -0.5 ? " is-bad" : "") : "";
                 return (
                   <Link key={t.roster_id} role="row" className={`ff-tr${t.is_me ? " is-me" : ""}`} to={`/extras/fantasy/leagues/${slug}/${year}/${t.roster_id}`}>

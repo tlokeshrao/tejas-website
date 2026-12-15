@@ -25,6 +25,20 @@ export interface Week {
   allplay_w: number;
   allplay_l: number;
 }
+export interface Injury {
+  player: string;
+  pos: string;
+  injury: string;
+  weeks: number[];
+  missed: number;
+  expected: number;
+  replacement: number;
+  start_rate: number;
+  per_week: number;
+  points_lost: number;
+  flipped: number;
+  tier: "major" | "significant" | "minor";
+}
 export interface Team {
   roster_id: number;
   team: string;
@@ -41,6 +55,9 @@ export interface Team {
   close_w: number; close_l: number; flippable: number;
   rank: number;
   finish: number | null;
+  injuries?: Injury[];
+  injury_points?: number;
+  injury_flips?: number;
 }
 export interface Season {
   league_id: string;
@@ -138,4 +155,11 @@ export function initials(name: string) {
   const words = name.replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
   if (!words.length) return "?";
   return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase();
+}
+
+/** "Wk 5–13" style label for a list of weeks (gaps from byes shown as ranges). */
+export function weekSpan(weeks: number[]) {
+  if (!weeks.length) return "";
+  const a = weeks[0], b = weeks[weeks.length - 1];
+  return a === b ? `Wk ${a}` : `Wk ${a}–${b}`;
 }
