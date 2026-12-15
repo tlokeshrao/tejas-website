@@ -6,20 +6,16 @@ import {
 import { useTitle } from "../../useTitle";
 import { Crumbs, Loading, Row, TeamBrick } from "./Common";
 
-type SortKey = "rank" | "pf" | "allplay" | "luck" | "injuries";
+type SortKey = "rank" | "pf" | "allplay";
 const SORTS: { key: SortKey; label: string; col: string }[] = [
   { key: "rank", label: "Standings", col: "PF" },
   { key: "pf", label: "Points for", col: "PF" },
   { key: "allplay", label: "All-play", col: "All-play" },
-  { key: "luck", label: "Luck", col: "Luck" },
-  { key: "injuries", label: "Injuries", col: "Inj. pts" },
 ];
 const sorters: Record<SortKey, (a: Team, b: Team) => number> = {
   rank: (a, b) => a.rank - b.rank,
   pf: (a, b) => b.pf - a.pf,
   allplay: (a, b) => b.allplay_w / (b.allplay_w + b.allplay_l) - a.allplay_w / (a.allplay_w + a.allplay_l),
-  luck: (a, b) => b.luck - a.luck,
-  injuries: (a, b) => (b.injury_points ?? 0) - (a.injury_points ?? 0),
 };
 
 export default function SeasonPage() {
@@ -41,20 +37,12 @@ export default function SeasonPage() {
     const wins = games.filter((g) => g.w.result === "W" && g.w.pa != null);
     const blow = wins.reduce((a, b) => (b.w.pf - b.w.pa! > a.w.pf - a.w.pa! ? b : a), wins[0]);
     const close = wins.reduce((a, b) => (b.w.pf - b.w.pa! < a.w.pf - a.w.pa! ? b : a), wins[0]);
-    const lucky = season.teams.reduce((a, b) => (b.luck > a.luck ? b : a));
-    const unlucky = season.teams.reduce((a, b) => (b.luck < a.luck ? b : a));
     const opp = (id: number | null) => (id == null ? "" : byId.get(id)?.team ?? "");
-    const hurt = season.teams.reduce((a, b) => ((b.injury_points ?? 0) > (a.injury_points ?? 0) ? b : a));
-    const worst = season.teams.flatMap((t) => (t.injuries ?? []).map((i) => ({ t, i }))).sort((a, b) => b.i.points_lost - a.i.points_lost)[0];
     return [
       { label: "Highest score", value: pts(hi.w.pf), sub: `${hi.t.team} · week ${hi.w.week}` },
       { label: "Lowest score", value: pts(lo.w.pf), sub: `${lo.t.team} · week ${lo.w.week}` },
       blow && { label: "Biggest blowout", value: signed(blow.w.pf - blow.w.pa!), sub: `${blow.t.team} over ${opp(blow.w.opp)} · week ${blow.w.week}` },
       close && { label: "Closest game", value: signed(close.w.pf - close.w.pa!, 2), sub: `${close.t.team} over ${opp(close.w.opp)} · week ${close.w.week}` },
-      { label: "Luckiest", value: signed(lucky.luck), sub: `${lucky.team} · wins vs all-play` },
-      { label: "Unluckiest", value: signed(unlucky.luck), sub: `${unlucky.team} · wins vs all-play` },
-      (hurt.injury_points ?? 0) > 0 && { label: "Most points lost to injury", value: pts(hurt.injury_points ?? 0), sub: hurt.team },
-      worst && { label: "Costliest injury", value: pts(worst.i.points_lost), sub: `${worst.i.player} · ${worst.t.team} · ${worst.i.missed} games` },
     ].filter(Boolean) as { label: string; value: string; sub: string }[];
   }, [season]);
 
@@ -112,9 +100,7 @@ export default function SeasonPage() {
                 <span role="columnheader" className="ff-num">W–L</span><span role="columnheader" className="ff-num">{col}</span>
               </div>
               {sorted.map((t, i) => {
-                const value = sort === "allplay" ? pct(t.allplay_w, t.allplay_l) : sort === "luck" ? signed(t.luck)
-                  : sort === "injuries" ? pts(t.injury_points ?? 0) : pts(t.pf);
-                const tone = sort === "luck" ? (t.luck > 0.5 ? " is-good" : t.luck < -0.5 ? " is-bad" : "") : "";
+                const value = sort === "allplay" ? pct(t.allplay_w, t.allplay_l) : pts(t.pf);
                 return (
                   <Link key={t.roster_id} role="row" className={`ff-tr${t.is_me ? " is-me" : ""}`} to={`/extras/fantasy/leagues/${slug}/${year}/${t.roster_id}`}>
                     <span role="cell" className="ff-pos">{i + 1}</span>
@@ -126,7 +112,7 @@ export default function SeasonPage() {
                       </span>
                     </span>
                     <span role="cell" className="ff-num ff-strong">{record(t.wins, t.losses, t.ties)}</span>
-                    <span role="cell" className={`ff-num${tone}`}>{value}</span>
+                    <span role="cell" className="ff-num">{value}</span>
                   </Link>
                 );
               })}
@@ -137,7 +123,7 @@ export default function SeasonPage() {
             <h2 id="ff-records">Season records</h2>
             {records.map((r) => <Row key={r.label} label={r.label} sub={r.sub} value={r.value} />)}
           </section>
-          <p className="muted ff-foot">Regular season only. Luck is actual wins minus all-play wins (your record if you played every team every week).</p>
+          <p className="muted ff-foot">Regular season only. All-play is the record from playing every team every week.</p>
         </>
       )}
     </main>

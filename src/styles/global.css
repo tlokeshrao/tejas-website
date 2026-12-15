@@ -358,7 +358,7 @@ a.extra:hover { transform: translateY(-3px); }
 .ff-seg a { flex: none; display: grid; place-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .ff-seg a:hover { color: var(--fg); }
 .ff-seg a.is-active { background: var(--yellow); color: var(--on-accent); font-weight: 700; }
-.ff-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ff-mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .ff-mini > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .ff-mini--flat { margin: 12px 0; }
 .ff-mini--flat > div { background: transparent; border: 0; padding: 0; }
@@ -603,3 +603,17 @@ main.room .handbar {
 main.room .handbar > * { max-width: 1280px; }
 body:has(main.room) footer { display: none; }
 main.room .handbar { padding-inline: max(16px, calc((100vw - 1280px) / 2 + 16px)); }
+.ff-side { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.ff-side__top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ff-side__name { font-size: 14px; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ff-side__top b { flex: none; font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.ff-side.is-good .ff-side__top b { color: var(--green); } .ff-side.is-bad .ff-side__top b { color: var(--red); }
+.ff-side.is-flat .ff-side__top b { color: var(--muted); }
+.ff-side__nums { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.ff-side__nums b { color: var(--fg); }
+.ff-gauge { position: relative; height: 12px; border-radius: 6px; background: var(--bg); }
+.ff-gauge__band { position: absolute; left: calc(50% - 16.67%); width: 33.33%; top: 0; bottom: 0; background: color-mix(in srgb, var(--muted) 28%, transparent); border-radius: 6px; }
+.ff-gauge__mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--muted); }
+.ff-gauge__mark { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--muted); border: 2px solid var(--surface); }
+.ff-side.is-good .ff-gauge__mark { background: var(--green); } .ff-side.is-bad .ff-gauge__mark { background: var(--red); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
