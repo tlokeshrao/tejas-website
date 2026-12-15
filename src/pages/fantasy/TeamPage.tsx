@@ -314,16 +314,16 @@ function Injuries({ team }: { team: Team }) {
           ].filter(Boolean).join(" · ");
           return (
             <Row key={i.player + i.weeks[0]}
-              label={<>{i.player} <span className="ff-sub">{i.pos}{i.ppg != null && <> · {i.ppg.toFixed(1)} ppg</>}</span></>}
+              label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
               sub={<>
-                {i.injury} · {weekSpan(i.weeks)}
+                <b className="ff-gm">{i.missed} {i.missed === 1 ? "game" : "games"} missed</b> · {i.injury} · {weekSpan(i.weeks)}
                 {moves && <><br /><span className="ff-left">{moves}</span></>}
               </>}
-              value={<span className="ff-missed"><b>{i.missed}</b><span>{i.missed === 1 ? "game" : "games"} missed</span></span>} />
+              value={i.ppg != null ? `${i.ppg.toFixed(1)} ppg` : "–"} />
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by the points per game (ppg) he was averaging before the injury (league scoring). Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by points per game (ppg): his season average in the games he played, league scoring. Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
     </>
   );
 }
