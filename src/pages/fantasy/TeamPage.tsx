@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, injuryGames, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
+  finishLabel, injuryGames, injuryPoints, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -91,10 +91,10 @@ function Overview({ team, season }: { team: Team; season: Season }) {
         <Stat label="Points against" value={pts(team.pa)} sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} fewest · ${pts(team.pa / g)}/wk`} />
         <Stat label="Vs. median" value={record(team.median_w, team.median_l)} sub={`${signed(medDiff)} pts/wk vs median`} />
         <Stat label="All-play" value={record(team.allplay_w, team.allplay_l)} sub={`${pct(team.allplay_w, team.allplay_l)} · #${rankOf(ts, (t) => t.allplay_w, team)} of ${n}`} />
-        <div className="ff-span2">
-          <Stat label="Games missed to injury" value={String(injuryGames(team))}
-            sub={`on the roster but out injured · ${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
-        </div>
+        <Stat label="Games missed to injury" value={String(injuryGames(team))}
+          sub={`${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
+        <Stat label="Points lost to injury" value={pts(injuryPoints(team))}
+          sub={`ppg × games missed · ${ordinal(rankOf(ts, injuryPoints, team))} most`} />
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
@@ -197,16 +197,14 @@ function Luck({ team, season, base }: { team: Team; season: Season; base: string
   const span = Math.max(3, ...ts.map((t) => Math.abs(t.luck)));
   const left = (v: number) => `${50 + (v / span) * 46}%`;
   const strip = (() => {
-    // teams close together stack above and below the line so each dot can be tapped
-    const placed: { t: Team; row: number; x: number }[] = [];
-    for (const t of [team, ...[...ts].filter((x) => x !== team).sort((a, b) => a.luck - b.luck)]) {
-      const x = 50 + (t.luck / span) * 46;
-      const row = [0, -1, 1, -2, 2, -3, 3].find((r) => !placed.some((p) => p.row === r && Math.abs(p.x - x) < 7)) ?? 0;
-      placed.push({ t, row, x });
-    }
-    const up = Math.max(0, ...placed.map((p) => -p.row)), down = Math.max(0, ...placed.map((p) => p.row));
-    const mid = 22 + up * 20;
-    return { mid, height: mid + down * 20 + 36, dots: placed.map((p) => ({ t: p.t, y: mid + p.row * 20 })) };
+    // every dot sits on the line; each team owns the stretch of line closest to its dot, so
+    // even dots that touch are easy to hover or tap
+    const xs = [...ts].map((t) => ({ t, x: 50 + (t.luck / span) * 46 })).sort((a, b) => a.x - b.x);
+    return xs.map(({ t, x }, i) => {
+      const lo = i ? (xs[i - 1].x + x) / 2 : Math.max(0, x - 4);
+      const hi = i < xs.length - 1 ? (x + xs[i + 1].x) / 2 : Math.min(100, x + 4);
+      return { t, x, lo, hi: Math.max(hi, lo + 0.5) };
+    });
   })();
   const oppVsNorm = team.weeks.reduce((a, w) => {
     const o = ts.find((t) => t.roster_id === w.opp);
@@ -234,20 +232,22 @@ function Luck({ team, season, base }: { team: Team; season: Season; base: string
           </div>
           <span className="chip">{ordinal(rankOf(ts, (t) => t.luck, team))} luckiest of {n}</span>
         </div>
-        <div className="ff-strip" style={{ height: strip.height }}>
-          <span className="ff-strip__track" style={{ top: strip.mid - 3 }} />
-          <span className="ff-strip__zero" style={{ top: strip.mid - 11 }} />
-          {strip.dots.map(({ t, y }) => {
+        <div className="ff-strip">
+          <span className="ff-strip__track" /><span className="ff-strip__zero" />
+          {strip.map(({ t, x, lo, hi }) => {
+            if (t === team) return null;
             const pos = t.luck / span;
-            if (t === team) return <span key={t.roster_id} className="ff-strip__me" style={{ left: left(t.luck), top: y - 12 }} aria-hidden="true" />;
             const side = pos < -0.5 ? " is-left" : pos > 0.5 ? " is-right" : "";
             return (
-              <Link key={t.roster_id} className={`ff-strip__dot${side}`} style={{ left: left(t.luck), top: y - 7 }}
+              <Link key={t.roster_id} className={`ff-strip__hit${side}`} style={{ left: `${lo}%`, width: `${hi - lo}%` }}
                 to={`${base}/${t.roster_id}?tab=luck`} aria-label={`${t.team}: ${signed(t.luck)} luck. Open their luck stats`}>
-                <span className="ff-strip__tip" aria-hidden="true">{t.team} <b>{signed(t.luck)}</b></span>
+                <span className="ff-strip__dot" style={{ left: `${((x - lo) / (hi - lo)) * 100}%` }}>
+                  <span className="ff-strip__tip" aria-hidden="true">{t.team} <b>{signed(t.luck)}</b></span>
+                </span>
               </Link>
             );
           })}
+          <span className="ff-strip__me" style={{ left: left(team.luck) }} aria-hidden="true" />
           <span className="ff-strip__lab" aria-hidden="true">unlucky</span><span className="ff-strip__lab ff-strip__lab--r" aria-hidden="true">lucky</span>
         </div>
       </section>
@@ -326,7 +326,7 @@ function Injuries({ team }: { team: Team }) {
       <section className="card ff-card">
         <div className="ff-card__head">
           <h3>Injured while on this roster</h3>
-          <span className="chip">{list.reduce((a, i) => a + i.missed, 0)} games missed</span>
+          <span className="chip">{injuryGames(team)} games · {pts(injuryPoints(team))} pts lost</span>
         </div>
         {list.length === 0 && <p className="muted">No injuries this season.</p>}
         {list.map((i) => {
@@ -345,7 +345,7 @@ function Injuries({ team }: { team: Team }) {
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by points per game (ppg): his season average in the games he played, league scoring. Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by points per game (ppg): his season average in the games he played, league scoring. Points lost adds up ppg × games missed for each player. Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
     </>
   );
 }

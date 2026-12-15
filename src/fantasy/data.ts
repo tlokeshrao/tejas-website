@@ -194,3 +194,8 @@ export function longestStreak(team: Team, result: "W" | "L") {
 export function injuryGames(team: Team) {
   return (team.injuries ?? []).reduce((a, i) => a + i.missed, 0);
 }
+
+/** Points lost to injury: each injured player's ppg times the games he missed while on the roster. */
+export function injuryPoints(team: Team) {
+  return (team.injuries ?? []).reduce((a, i) => a + (i.ppg ?? 0) * i.missed, 0);
+}
