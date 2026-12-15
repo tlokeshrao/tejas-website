@@ -325,27 +325,29 @@ function Injuries({ team }: { team: Team }) {
     <>
       <section className="card ff-card">
         <div className="ff-card__head">
-          <h3>Injured while on this roster</h3>
+          <h3>Injuries</h3>
           <span className="chip">{injuryGames(team)} games · {pts(injuryPoints(team))} pts lost</span>
         </div>
         {list.length === 0 && <p className="muted">No injuries this season.</p>}
         {list.map((i) => {
           const moves = [
             i.joined_how && `Traded for in week ${i.joined_week}`,
-            i.left_how && `${i.left_how === "traded" ? "Traded away" : "Dropped"} in week ${i.left_week}${i.missed_after ? ` while out, missed ${i.missed_after} more` : ""}`,
+            i.left_how && `${i.left_how === "traded" ? "Traded away" : "Dropped"} in week ${i.left_week}${
+              i.weeks.includes(i.left_week!) || i.weeks.includes(i.left_week! - 1) ? " while out"
+                : i.weeks.includes(i.left_week! + 1) ? ", right after he got hurt" : ""}`,
           ].filter(Boolean).join(" · ");
           return (
             <Row key={i.player + i.weeks[0]}
               label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
               sub={<>
-                <b className="ff-gm">{i.missed} {i.missed === 1 ? "game" : "games"} missed</b> · {i.injury} · {weekSpan(i.weeks)}
+                <b className="ff-gm">{i.missed} {i.missed === 1 ? "game" : "games"} missed · {pts(i.points)} pts</b> · {i.injury} · {weekSpan(i.weeks)}
                 {moves && <><br /><span className="ff-left">{moves}</span></>}
               </>}
-              value={i.ppg != null ? `${i.ppg.toFixed(1)} ppg` : "–"} />
+              value={i.ppg != null ? <>{i.ppg.toFixed(1)} ppg{i.ppg_from && <span className="ff-sub ff-ppg-note">last season</span>}</> : "–"} />
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by points per game (ppg): his season average in the games he played, league scoring. Points lost adds up ppg × games missed for each player. Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included), and if he got hurt on this team, for the rest of that absence even after it dropped or traded him. ppg is his season average in games he played, league scoring (last season's if he played fewer than 4 games). Points lost = ppg × games missed; the list is sorted by it. Byes and suspensions are left out.</p>
     </>
   );
 }
