@@ -32,7 +32,6 @@ export interface Injury {
   weeks: number[];
   missed: number;
   ppg: number | null;
-  ppg_from?: "last season";
   points: number;
   joined_week?: number;
   joined_how?: "traded";
