@@ -31,6 +31,9 @@ export interface Injury {
   injury: string;
   weeks: number[];
   missed: number;
+  ppg: number | null;
+  joined_week?: number;
+  joined_how?: "traded";
   left_week?: number;
   left_how?: "dropped" | "traded";
   missed_after?: number;
@@ -186,4 +189,8 @@ export function longestStreak(team: Team, result: "W" | "L") {
     best = Math.max(best, cur);
   }
   return best;
+}
+
+export function injuryGames(team: Team) {
+  return (team.injuries ?? []).reduce((a, i) => a + i.missed, 0);
 }

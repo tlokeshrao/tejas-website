@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
-  longestStreak, pct, pts, record, seasonStatus, signed, useFantasyIndex, useSeason, type Season, type Team,
+  injuryGames, longestStreak, pct, pts, record, seasonStatus, signed, useFantasyIndex, useSeason, type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
 import { Crumbs, Loading, Row, TeamBrick } from "./Common";
@@ -175,6 +175,8 @@ function leaderRows(season: Season) {
     r("Most points left on bench", best((t) => t.optimal - t.pf), pts(best((t) => t.optimal - t.pf).optimal - best((t) => t.optimal - t.pf).pf)),
     r("Longest win streak", winS, `${longestStreak(winS, "W")} W`),
     r("Longest losing streak", lossS, `${longestStreak(lossS, "L")} L`),
+    r("Most games missed to injury", best(injuryGames), `${injuryGames(best(injuryGames))} gm`),
+    r("Fewest games missed to injury", best(injuryGames, true), `${injuryGames(best(injuryGames, true))} gm`),
   ].map((x) => (x.label === "Most consistent" ? { ...x, sub: `${x.sub} · smallest spread week to week` } : x.label === "Best lineup setter" ? { ...x, sub: `${x.sub} · share of best possible lineup` } : x));
 }
 

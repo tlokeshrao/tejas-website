@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
+  finishLabel, injuryGames, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -91,6 +91,10 @@ function Overview({ team, season }: { team: Team; season: Season }) {
         <Stat label="Points against" value={pts(team.pa)} sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} fewest · ${pts(team.pa / g)}/wk`} />
         <Stat label="Vs. median" value={record(team.median_w, team.median_l)} sub={`${signed(medDiff)} pts/wk vs median`} />
         <Stat label="All-play" value={record(team.allplay_w, team.allplay_l)} sub={`${pct(team.allplay_w, team.allplay_l)} · #${rankOf(ts, (t) => t.allplay_w, team)} of ${n}`} />
+        <div className="ff-span2">
+          <Stat label="Games missed to injury" value={String(injuryGames(team))}
+            sub={`on the roster but out injured · ${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
+        </div>
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
@@ -303,15 +307,21 @@ function Injuries({ team }: { team: Team }) {
           <span className="chip">{list.reduce((a, i) => a + i.missed, 0)} games missed</span>
         </div>
         {list.length === 0 && <p className="muted">No injuries this season.</p>}
-        {list.map((i) => (
-          <Row key={i.player + i.weeks[0]} label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
-            sub={<>
-              {i.injury} · {weekSpan(i.weeks)}
-              {i.left_how && <><br /><span className="ff-left">{i.left_how === "traded" ? "Traded" : "Dropped"} in week {i.left_week} while out{i.missed_after ? `, missed ${i.missed_after} more` : ""}</span></>}
-            </>} value={`${i.missed} gm`} />
-        ))}
+        {list.map((i) => {
+          const moves = [
+            i.joined_how && `Traded for in week ${i.joined_week}`,
+            i.left_how && `${i.left_how === "traded" ? "Traded away" : "Dropped"} in week ${i.left_week}${i.missed_after ? ` while out, missed ${i.missed_after} more` : ""}`,
+          ].filter(Boolean).join(" · ");
+          return (
+            <Row key={i.player + i.weeks[0]} label={<>{i.player} <span className="ff-sub">{i.pos}</span></>}
+              sub={<>
+                {i.injury} · {weekSpan(i.weeks)} · {i.missed} {i.missed === 1 ? "game" : "games"}
+                {moves && <><br /><span className="ff-left">{moves}</span></>}
+              </>} value={i.ppg != null ? `${i.ppg.toFixed(1)} ppg` : "–"} />
+          );
+        })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Games count only while he was on the roster; if he was dropped or traded while still out, it says so. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by the points per game he was averaging before the injury (league scoring). Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
     </>
   );
 }
