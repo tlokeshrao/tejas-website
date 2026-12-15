@@ -347,7 +347,7 @@ function Injuries({ team }: { team: Team }) {
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included), and if he got hurt on this team, for the rest of that absence even after it dropped or traded him. ppg is his season average in games he played, league scoring (last season's if he played fewer than 4 games). Points lost = ppg × games missed; the list is sorted by it. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early). A team is charged for games he missed while on its roster (Sleeper's IR slot included). If it dropped him while hurt, it keeps being charged until another team picks him up. Trades are noted, and games after a trade count for the new team. ppg is his season average in games he played, league scoring (last season's if he played fewer than 4 games). Points lost = ppg × games missed; the list is sorted by it. Byes and suspensions are left out.</p>
     </>
   );
 }
