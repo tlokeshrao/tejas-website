@@ -65,6 +65,7 @@ export interface Season {
   regular_season_weeks: number;
   weeks_played: number;
   playoff_teams: number | null;
+  close_margin?: number;
   medians: number[];
   teams: Team[];
 }

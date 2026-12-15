@@ -264,7 +264,7 @@ function Luck({ team, season, base }: { team: Team; season: Season; base: string
         <Row label="Losses while above the median" sub="lost with a top-half score" value={unluckyL} />
         <Row label="Losses with a top-3 score" value={topLosses} />
         <Row label="Wins with a bottom-3 score" value={bottomWins} />
-        <Row label="Close games" sub="decided by under 10" value={record(team.close_w, team.close_l)} />
+        <Row label="Close games" sub={`decided by under ${season.close_margin ?? 10} points`} value={record(team.close_w, team.close_l)} />
       </section>
       <section className="card ff-card">
         <h3>Schedule</h3>

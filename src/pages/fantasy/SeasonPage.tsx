@@ -218,7 +218,7 @@ function WeekChart({ season }: { season: Season }) {
 
 type BoardKey = "luck" | "lineups" | "injuries";
 const BOARDS: { key: BoardKey; label: string; cols: [string, string]; note: string }[] = [
-  { key: "luck", label: "Luck", cols: ["Luck", "Close"], note: "Luck is wins minus all-play expected wins. Close is the record in games decided by under 10." },
+  { key: "luck", label: "Luck", cols: ["Luck", "Close"], note: "Luck is wins minus all-play expected wins. Close is the record in games decided by under {close} points." },
   { key: "lineups", label: "Lineups", cols: ["Set", "Bench"], note: "Set is points scored as a share of the best possible lineup. Bench is points left on the bench." },
   { key: "injuries", label: "Injuries", cols: ["Pts lost", "Games"], note: "Points lost adds up ppg × games missed for each injured player (see a team's Injuries tab)." },
 ];
@@ -263,7 +263,7 @@ function Boards({ season, base }: { season: Season; base: string }) {
           );
         })}
       </div>
-      <p className="muted ff-sub ff-board-note">{board.note}</p>
+      <p className="muted ff-sub ff-board-note">{board.note.replace("{close}", String(season.close_margin ?? 10))}</p>
     </section>
   );
 }
