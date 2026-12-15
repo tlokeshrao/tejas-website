@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  finishLabel, injuryGames, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
+  finishLabel, injuryGames, injuryPoints, ordinal, scheduleSwap, weekSpan, type Normalcy, pct, pts, rankOf, normalcy, record, signed, useFantasyIndex, useSeason,
   type Season, type Team,
 } from "../../fantasy/data";
 import { useTitle } from "../../useTitle";
@@ -91,10 +91,10 @@ function Overview({ team, season }: { team: Team; season: Season }) {
         <Stat label="Points against" value={pts(team.pa)} sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} fewest · ${pts(team.pa / g)}/wk`} />
         <Stat label="Vs. median" value={record(team.median_w, team.median_l)} sub={`${signed(medDiff)} pts/wk vs median`} />
         <Stat label="All-play" value={record(team.allplay_w, team.allplay_l)} sub={`${pct(team.allplay_w, team.allplay_l)} · #${rankOf(ts, (t) => t.allplay_w, team)} of ${n}`} />
-        <div className="ff-span2">
-          <Stat label="Games missed to injury" value={String(injuryGames(team))}
-            sub={`on the roster but out injured · ${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
-        </div>
+        <Stat label="Games missed to injury" value={String(injuryGames(team))}
+          sub={`${ordinal(rankOf(ts, injuryGames, team))} most of ${n}`} />
+        <Stat label="Points lost to injury" value={pts(injuryPoints(team))}
+          sub={`ppg × games missed · ${ordinal(rankOf(ts, injuryPoints, team))} most`} />
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
@@ -326,7 +326,7 @@ function Injuries({ team }: { team: Team }) {
       <section className="card ff-card">
         <div className="ff-card__head">
           <h3>Injured while on this roster</h3>
-          <span className="chip">{list.reduce((a, i) => a + i.missed, 0)} games missed</span>
+          <span className="chip">{injuryGames(team)} games · {pts(injuryPoints(team))} pts lost</span>
         </div>
         {list.length === 0 && <p className="muted">No injuries this season.</p>}
         {list.map((i) => {
@@ -345,7 +345,7 @@ function Injuries({ team }: { team: Team }) {
           );
         })}
       </section>
-      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by points per game (ppg): his season average in the games he played, league scoring. Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
+      <p className="muted ff-foot">QB, RB, WR and TE who sat a game with an injury (IR, PUP, Out, Doubtful, or right after leaving a game early) while on this roster, including weeks in Sleeper's IR slot. Sorted by points per game (ppg): his season average in the games he played, league scoring. Points lost adds up ppg × games missed for each player. Games count only while he was on the roster; trades in and out and drops are noted. Byes and suspensions are left out.</p>
     </>
   );
 }
