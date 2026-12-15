@@ -36,7 +36,7 @@ function ScoreChart({ team }: { team: Team }) {
   const { lo, hi, y } = scale([...weeks.map((w) => w.pf), ...meds]);
   const x = (i: number) => L + (W - L - R) * (weeks.length > 1 ? i / (weeks.length - 1) : 0.5);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="ff-chart" role="img" aria-label={`${team.team} weekly score against the league median`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="ff-chart" role="img" aria-label={`${team.team} weekly score against the line for a top-half score`}>
       {ticks(lo, hi).map((v) => (
         <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="ff-grid" /><text x={L - 8} y={y(v) + 6} textAnchor="end" className="ff-axis">{v}</text></g>
       ))}
@@ -44,7 +44,7 @@ function ScoreChart({ team }: { team: Team }) {
       <polyline points={weeks.map((w, i) => `${x(i)},${y(w.pf)}`).join(" ")} className="ff-line" />
       {weeks.map((w, i) => (
         <g key={w.week}>
-          <circle cx={x(i)} cy={y(w.pf)} r={8} className={w.result === "W" ? "ff-dot is-win" : "ff-dot"}><title>{`Week ${w.week}: ${pts(w.pf)} (${w.result ?? "-"}), median ${pts(w.median)}`}</title></circle>
+          <circle cx={x(i)} cy={y(w.pf)} r={8} className={w.result === "W" ? "ff-dot is-win" : "ff-dot"}><title>{`Week ${w.week}: ${pts(w.pf)} (${w.result ?? "-"}), top-half line ${pts(w.median)}`}</title></circle>
           <text x={x(i)} y={H - 6} textAnchor="middle" className="ff-axis">{w.week}</text>
         </g>
       ))}
@@ -82,20 +82,19 @@ function LineupChart({ team }: { team: Team }) {
 
 function Overview({ team, season }: { team: Team; season: Season }) {
   const ts = season.teams, n = ts.length, g = team.weeks.length;
-  const medDiff = team.weeks.reduce((a, w) => a + w.pf - w.median, 0) / g;
   const scores = team.weeks.map((w) => w.pf);
   return (
     <>
       <div className="ff-grid2">
         <Stat label="Points for" value={pts(team.pf)} sub={`#${rankOf(ts, (t) => t.pf, team)} of ${n} · ${pts(team.avg)}/wk`} />
         <Stat label="Points against" value={pts(team.pa)} sub={`${ordinal(rankOf(ts, (t) => t.pa, team, true))} fewest · ${pts(team.pa / g)}/wk`} />
-        <Stat label="Vs. median" value={record(team.median_w, team.median_l)} sub={`${signed(medDiff)} pts/wk vs median`} />
+        <Stat label="Top-half weeks" value={`${team.median_w} of ${team.median_w + team.median_l}`} sub="weeks scoring in the top half of the league" />
         <Stat label="All-play" value={record(team.allplay_w, team.allplay_l)} sub={`${pct(team.allplay_w, team.allplay_l)} · #${rankOf(ts, (t) => t.allplay_w, team)} of ${n}`} />
       </div>
       <section className="card ff-card">
         <div className="ff-card__head">
-          <h3>Score vs league median</h3>
-          <div className="ff-legend"><span><i className="ff-key" />Score</span><span><i className="ff-key ff-key--median" />Median</span></div>
+          <h3>Score vs top half</h3>
+          <div className="ff-legend"><span><i className="ff-key" />Score</span><span><i className="ff-key ff-key--median" />Top-half line</span></div>
         </div>
         <ScoreChart team={team} />
         <p className="ff-sub">Filled dot = win · hollow = loss</p>
@@ -228,14 +227,14 @@ function Luck({ team, season }: { team: Team; season: Season }) {
       <section className="card ff-card">
         <h3>Record, four ways</h3>
         <Row label="Actual" value={record(team.wins, team.losses, team.ties)} />
-        <Row label="Vs. league median" sub="a win for beating that week's median score" value={record(team.median_w, team.median_l)} />
+        <Row label="Top half" sub="a win for each week in the top half of scores" value={record(team.median_w, team.median_l)} />
         <Row label="All-play" sub={`vs every team every week · ${team.expected_w.toFixed(1)} expected wins`} value={record(team.allplay_w, team.allplay_l)} />
         <Row label="Pythagorean" sub="expected wins from points for and against" value={`${team.pythag_w.toFixed(1)} W`} />
       </section>
       <section className="card ff-card">
         <h3>Could have gone the other way</h3>
-        <Row label="Wins while below the median" sub="won with a bottom-half score" value={luckyW} />
-        <Row label="Losses while above the median" sub="lost with a top-half score" value={unluckyL} />
+        <Row label="Wins with a bottom-half score" value={luckyW} />
+        <Row label="Losses with a top-half score" value={unluckyL} />
         <Row label="Losses with a top-3 score" value={topLosses} />
         <Row label="Wins with a bottom-3 score" value={bottomWins} />
         <Row label="Close games" sub="decided by under 10" value={record(team.close_w, team.close_l)} />
