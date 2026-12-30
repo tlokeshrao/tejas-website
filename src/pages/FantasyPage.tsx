@@ -52,6 +52,11 @@ export default function FantasyPage() {
           <h2>League stats</h2>
           <p className="muted">Standings, luck, all-play records and lineup efficiency for each league and year.</p>
         </Link>
+        <Link className="card extra extra--green" to="/extras/fantasy/experiments">
+          <span className="tag">new</span>
+          <h2>Experiments</h2>
+          <p className="muted">Player projections against the lines, and what makes a big game.</p>
+        </Link>
         {open ? (
           <Link className="card extra extra--blue" to="/extras/fantasy/lottery">
             <span className="tag">open</span>
