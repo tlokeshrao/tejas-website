@@ -1,0 +1,101 @@
+<div class="pp">
+  <header id="top">
+    <h1>What makes a player beat their normal game</h1>
+    <p class="pp-lead">Players beat their normal game <b data-draw="total" data-f="beat" data-source="record">—</b> of the time. Our calls were right <b data-draw="total" data-f="rate" data-source="record">—</b> of the time over <b data-draw="total" data-f="n" data-source="record">—</b> games, and always saying under gets <b data-draw="total" data-f="under" data-source="record">—</b>.</p>
+    <p class="pp-small">"Normal" is a player's median this season before that game: half their games were above it and half below.</p>
+    <nav aria-label="Sections"><a href="#player">One player</a><a href="#trends">Trends</a><a href="#dots">Every game</a><a href="#board">One week</a><a href="#compare">Compare players</a><a href="#model">Our record</a></nav>
+  </header>
+
+  <div class="pp-card" id="player" data-embeddable>
+    <div class="pp-find">
+      <input type="search" id="pp-q" role="combobox" aria-expanded="false" aria-controls="pp-hits" aria-autocomplete="list" autocomplete="off" placeholder="Search a player" aria-label="Search a player">
+      <ul class="pp-hits" id="pp-hits" role="listbox" aria-label="Players" data-draw="hits" data-source="people" hidden></ul>
+    </div>
+    <div class="pp-who" data-draw="who" data-source="people"></div>
+    <div class="pp-ctl">
+      <div class="pp-seg" role="group" aria-label="Stat" data-draw="stats" data-source="games"></div>
+      <label>Season <select class="dash-select" id="pp-season" aria-label="Season"><option value="2026">2026</option><option value="2025">2025</option><option value="0">Both</option></select></label>
+      <label>Chart <select class="dash-select" id="pp-view" aria-label="Chart"><option value="out">Results</option><option value="vol">Touches</option><option value="gap">Gap from normal</option></select></label>
+    </div>
+    <dl class="pp-next" data-draw="next" data-source="games"></dl>
+    <div class="pp-key pp-small"><span><i class="d" style="background:var(--c0)"></i>We expected</span><span><i class="d" style="background:var(--c1)"></i>Actual</span><span><i class="t" style="background:var(--color-fg-muted)"></i>Normal</span><span data-key="out"><i class="t" style="background:var(--color-fg)"></i>Line</span><span data-key="out"><i style="background:color-mix(in srgb,var(--c0) 28%,transparent)"></i>Lands here half the time</span></div>
+    <div class="pp-chart" data-draw="season" data-source="games"></div>
+    <dl class="pp-facts" data-draw="facts" data-source="games" aria-live="polite"></dl>
+    <div class="pp-scroll"><table class="pp-board">
+      <thead><tr><th class="l">Week</th><th>Normal</th><th>We expected</th><th>Gap from normal</th><th class="l">Our call</th><th>Actual</th><th>Line</th><th class="l">Against the line</th><th data-draw="volhead" data-source="games">—</th><th>Snaps</th></tr></thead>
+      <tbody data-draw="log" data-source="games"></tbody>
+    </table></div>
+    <p class="pp-small">Our number is the middle outcome, using only games before that week and that game's inactive list. Under it is the range the player should land in half the time. The first percent is how sure we are about the normal game, and the one beside the line is how sure we are against the line. Against the line it often sits near 50%, because the line already knows most of what we know. Week 17 was made Dec 30, before most injury reports and all inactives. Type a line in to compare it.</p>
+  </div>
+
+  <div class="pp-card" id="trends" data-embeddable>
+    <h2>What goes along with a big or small game</h2>
+    <div class="pp-ctl pp-filters">
+      <label>Look at <select class="dash-select" data-t="by" aria-label="Look at"><option value="gap">Gap from normal (our number)</option><option value="conf">Our confidence</option><option value="lgap">Our number against the line</option><option value="ln">Line against normal</option><option value="role">Expected touches against usual</option><option value="gone">Share of touches left by missing teammates</option><option value="form">Last 3 games against normal</option><option value="allow">How much the defense allows</option><option value="spread">Point spread</option><option value="imp">Team’s expected points</option><option value="home">Home or away</option><option value="games">Games played this season</option><option value="pos">Position</option><option value="stat">Stat</option></select></label>
+      <label>And split by <select class="dash-select" data-t="by2" aria-label="And split by"><option value="">Nothing else</option><option value="gap">Gap from normal (our number)</option><option value="conf">Our confidence</option><option value="lgap">Our number against the line</option><option value="ln">Line against normal</option><option value="role">Expected touches against usual</option><option value="gone">Share of touches left by missing teammates</option><option value="form">Last 3 games against normal</option><option value="allow">How much the defense allows</option><option value="spread">Point spread</option><option value="imp">Team’s expected points</option><option value="home">Home or away</option><option value="games">Games played this season</option><option value="pos">Position</option><option value="stat">Stat</option></select></label>
+      <label>Show how often <select class="dash-select" data-t="m" aria-label="Show how often"><option value="beat">They beat their normal game</option><option value="ok">Our call was right</option><option value="lover">They went over the line</option><option value="lok">Our side of the line was right</option></select></label>
+    </div>
+    <div class="pp-ctl pp-filters"><label>Stat <select class="dash-select" data-t="stat" aria-label="Stat"><option value="">All</option><option value="re">Receiving yards</option><option value="c">Catches</option><option value="ru">Rushing yards</option><option value="p">Passing yards</option></select></label><label>Position <select class="dash-select" data-t="pos" aria-label="Position"><option value="">All</option><option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option></select></label><label>Season <select class="dash-select" data-t="season" aria-label="Season"><option value="0">Both</option><option value="2026">2026</option><option value="2025">2025</option></select></label><label>Our call <select class="dash-select" data-t="call" aria-label="Our call"><option value="">Any</option><option value="o">Over normal</option><option value="u">Under normal</option></select></label></div>
+    <p data-draw="trendnote" data-source="games" aria-live="polite"></p>
+    <div data-draw="trend" data-source="games"></div>
+    <p class="pp-small">The upright mark is the average for these filters. The thin line is how far the number could move by luck alone. Pale bars have fewer than 50 games, so don't read much into them. Try enough combinations and some will look strong by chance, so check that a trend shows up in both seasons.</p>
+  </div>
+
+  <div class="pp-card" id="dots" data-embeddable>
+    <h2>Every game as a dot</h2>
+    <div class="pp-ctl pp-filters">
+      <label>Across <select class="dash-select" data-s="x" aria-label="Across"><option value="gap">Our number minus normal</option><option value="ln">Line minus normal</option><option value="lgap">Our number minus the line</option><option value="role">Expected touches minus usual</option><option value="form">Last 3 games minus normal</option></select></label>
+      <label>Up <select class="dash-select" data-s="y" aria-label="Up"><option value="act">Actual minus normal</option><option value="aline">Actual minus the line</option><option value="aexp">Actual minus our number</option><option value="avol">Actual touches minus expected</option></select></label>
+      <label>Stat <select class="dash-select" data-s="stat" aria-label="Stat"><option value="re">Receiving yards</option><option value="c">Catches</option><option value="ru">Rushing yards</option><option value="p">Passing yards</option></select></label><label>Position <select class="dash-select" data-s="pos" aria-label="Position"><option value="">All</option><option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option></select></label><label>Season <select class="dash-select" data-s="season" aria-label="Season"><option value="2026">2026</option><option value="2025">2025</option></select></label>
+    </div>
+    <p class="pp-small" data-draw="dotnote" data-source="games" aria-live="polite"></p>
+    <div class="pp-key pp-small"><span><i class="d" style="background:var(--c0)"></i>Our call was right</span><span><i class="d" style="background:var(--c1)"></i>Our call was wrong</span></div>
+    <div class="pp-chart" data-draw="scatter" data-source="games"></div>
+    <p class="pp-small">Tap a dot to see the game. Some of the biggest results are named.</p>
+  </div>
+
+  <div class="pp-card" id="board" data-embeddable>
+    <h2>Everyone in one week</h2>
+    <div class="pp-ctl pp-filters">
+      <label>Week <select class="dash-select" data-b="week" data-draw="boardweek" data-source="games" aria-label="Week"></select></label>
+      <label>Position <select class="dash-select" data-b="pos" aria-label="Position"><option value="">All</option><option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option></select></label><label>Stat <select class="dash-select" data-b="stat" aria-label="Stat"><option value="">All</option><option value="re">Receiving yards</option><option value="c">Catches</option><option value="ru">Rushing yards</option><option value="p">Passing yards</option></select></label><label>Our call <select class="dash-select" data-b="call" aria-label="Our call"><option value="">Any</option><option value="o">Over normal</option><option value="u">Under normal</option></select></label>
+      <label>Confidence <select class="dash-select" data-b="conf" aria-label="Confidence"><option value="0">Any</option><option value="55">55% or more</option><option value="60">60% or more</option><option value="65">65% or more</option><option value="70">70% or more</option></select></label>
+      <label>Sort by <select class="dash-select" data-b="sort" aria-label="Sort by"><option value="conf">Most confident</option><option value="up">Furthest above normal</option><option value="down">Furthest below normal</option><option value="lup">Furthest above the line</option><option value="ldown">Furthest below the line</option><option value="role">Biggest jump in touches</option><option value="boom">Biggest results over normal</option><option value="bust">Biggest results under normal</option></select></label>
+      <label>Player <input type="search" data-b="find" id="pp-bfind" aria-label="Filter by player or team" placeholder="Name or team"></label>
+    </div>
+    <p data-draw="boardnote" data-source="games" aria-live="polite"></p>
+    <div class="pp-scroll pp-tall"><table class="pp-board">
+      <thead><tr><th class="l">Player</th><th>Normal</th><th>We expected</th><th>Gap from normal</th><th class="l">Our call</th><th>Actual</th><th>Line</th><th class="l">Against the line</th><th>Touches</th><th class="l">Game</th></tr></thead>
+      <tbody data-draw="boardtable" data-source="games"></tbody>
+    </table></div>
+  </div>
+
+  <div class="pp-card" id="compare" data-embeddable>
+    <h2>Compare players</h2>
+    <div class="pp-ctl pp-filters"><label>Season <select class="dash-select" data-p="season" aria-label="Season"><option value="2026">2026</option><option value="2025">2025</option><option value="0">Both</option></select></label><label>Position <select class="dash-select" data-p="pos" aria-label="Position"><option value="">All</option><option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option></select></label><label>Stat <select class="dash-select" data-p="stat" aria-label="Stat"><option value="">All</option><option value="re">Receiving yards</option><option value="c">Catches</option><option value="ru">Rushing yards</option><option value="p">Passing yards</option></select></label>
+      <label>At least <select class="dash-select" data-p="min" aria-label="At least"><option value="6">6 games</option><option value="4">4 games</option><option value="10">10 games</option></select></label>
+      <label>Sort by <select class="dash-select" data-p="sort" aria-label="Sort by"><option value="beat">Beats normal most</option><option value="miss">Beats normal least</option><option value="ahead">We were too low</option><option value="behind">We were too high</option><option value="ok">We call best</option><option value="bad">We call worst</option><option value="line">Over the line most</option></select></label></div>
+    <div class="pp-scroll pp-tall"><table class="pp-board">
+      <thead><tr><th class="l">Player</th><th>Beat normal</th><th>Our calls right</th><th>Over the line</th><th>We expected</th><th>Line</th><th>Actual</th><th>Actual minus expected</th></tr></thead>
+      <tbody data-draw="comparetable" data-source="games"></tbody>
+    </table></div>
+    <p class="pp-small">Averages per game. The two line columns only use games that had a line, so they can cover fewer games than the rest.</p>
+  </div>
+
+  <div class="pp-card" id="model" data-embeddable>
+    <h2>Our record</h2>
+    <div class="pp-scroll"><table>
+      <thead><tr><th class="l">Against normal</th><th>Games</th><th>Our calls right</th><th>Always under</th><th>Over calls right</th><th>2025</th><th>2026</th></tr></thead>
+      <tbody data-draw="modeltable" data-source="record"></tbody>
+    </table></div>
+    <div class="pp-scroll"><table>
+      <thead><tr><th class="l">When we said we were</th><th>Games</th><th>We were right</th></tr></thead>
+      <tbody data-draw="conftable" data-source="record"></tbody>
+    </table></div>
+    <div class="pp-scroll"><table>
+      <thead><tr><th class="l">Against the line</th><th>Lines</th><th>Our side right</th><th>Needed to break even</th><th>Every under</th></tr></thead>
+      <tbody data-draw="linetable" data-source="record"></tbody>
+    </table></div>
+    <p class="pp-small">Our calls beat normal games clearly and don't beat the lines. Scores only count players with at least 4 games that season who average 25 rushing or receiving yards, 2.5 catches or 150 passing yards. Lines of 15 yards or less and 2 catches or less are left out. Predictions for each season came from a model trained on earlier seasons only, but both seasons have been studied while building this, so new weeks are the fairest test.</p>
+  </div>
+</div>

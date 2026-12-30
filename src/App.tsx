@@ -14,6 +14,8 @@ import TeamPage from "./pages/fantasy/TeamPage";
 import LotteryPage from "./pages/LotteryPage";
 const CardsPage = lazy(() => import("./pages/CardsPage"));
 const CardRoomPage = lazy(() => import("./pages/CardRoomPage"));
+import ExperimentsPage from "./pages/ExperimentsPage";
+const PropsLabPage = lazy(() => import("./pages/PropsLabPage"));
 import NotFoundPage from "./pages/NotFoundPage";
 
 function ScrollToTop() {
@@ -43,6 +45,8 @@ export default function App() {
           <Route path="/extras/fantasy/leagues/:slug" element={<SeasonPage />} />
           <Route path="/extras/fantasy/leagues/:slug/:season" element={<SeasonPage />} />
           <Route path="/extras/fantasy/leagues/:slug/:season/:roster" element={<TeamPage />} />
+          <Route path="/extras/fantasy/experiments" element={<ExperimentsPage />} />
+          <Route path="/extras/fantasy/experiments/props" element={<PropsLabPage />} />
           <Route path="/extras/cards" element={<CardsPage />} />
           <Route path="/extras/cards/:code" element={<CardRoomPage />} />
           <Route path="/extras/ping-pong" element={<PingPongPage />} />
