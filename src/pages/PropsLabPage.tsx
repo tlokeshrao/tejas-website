@@ -8,6 +8,8 @@ import markup from "../experiments/props.html?raw";
 import run from "../experiments/propsEngine";
 import "../experiments/props.css";
 import { useTitle } from "../useTitle";
+import { useAuth } from "../auth/AuthContext";
+import { fetchLines, type Lines } from "../experiments/unlock";
 
 type Row = Record<string, string | null>;
 
@@ -60,8 +62,7 @@ function makeDash(root: HTMLElement, sources: Record<string, unknown>) {
   };
 }
 
-export default function PropsLabPage() {
-  useTitle("Prop lab");
+function PropsLabBody({ lines }: { lines: Lines | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -77,7 +78,11 @@ export default function PropsLabPage() {
         );
         if (dead) return;
         const sources: Record<string, unknown> = {};
-        FILES.forEach((n, i) => { sources[n.replace(/\.\w+$/, "")] = n.endsWith(".json") ? JSON.parse(texts[i]) : parseCsv(texts[i]); });
+        FILES.forEach((n, i) => {
+          const id = n.replace(/\.\w+$/, "");
+          const text = lines && id in lines ? lines[id as keyof Lines] : texts[i];
+          sources[id] = n.endsWith(".json") ? JSON.parse(text) : parseCsv(text);
+        });
         const dash = makeDash(root, sources);
         run(dash, d3, root);
         dash.drawAll();
@@ -93,13 +98,46 @@ export default function PropsLabPage() {
   }, []);
 
   return (
+    <>
+      {state === "loading" && <p className="muted">Loading the games…</p>}
+      {state === "error" && <p className="muted">Couldn't load the data. Try refreshing.</p>}
+      <div ref={ref} className="pp-host" style={state === "ready" ? undefined : { visibility: "hidden" }} dangerouslySetInnerHTML={{ __html: markup }} />
+    </>
+  );
+}
+
+export default function PropsLabPage() {
+  useTitle("Prop lab");
+  const { status, user, signInGoogle } = useAuth();
+  const [lines, setLines] = useState<Lines | null>(null);
+  const uid = user && !user.isGuest ? user.uid : null;
+
+  useEffect(() => {
+    setLines(null);
+    if (!uid) return;
+    let dead = false;
+    fetchLines().then((l) => { if (!dead) setLines(l); });
+    return () => { dead = true; };
+  }, [uid]);
+
+  return (
     <main className="wrap page">
       <p className="eyebrow">
         <Link to="/extras">Extras</Link> / <Link to="/extras/fantasy">Fantasy Football</Link> / <Link to="/extras/fantasy/experiments">Experiments</Link> / Prop lab
       </p>
-      {state === "loading" && <p className="muted">Loading the games…</p>}
-      {state === "error" && <p className="muted">Couldn't load the data. Try refreshing.</p>}
-      <div ref={ref} className="pp-host" style={state === "ready" ? undefined : { visibility: "hidden" }} dangerouslySetInnerHTML={{ __html: markup }} />
+      {status === "loading" ? (
+        <p className="muted">Loading the games…</p>
+      ) : (
+        <>
+          {!lines && (
+            <p className="muted">
+              FanDuel lines and prices are hidden on this public page, so line comparisons are blank.{" "}
+              {!uid && <button type="button" className="btn" onClick={() => void signInGoogle()}>Sign in to see them</button>}
+            </p>
+          )}
+          <PropsLabBody key={lines ? "lines" : "public"} lines={lines} />
+        </>
+      )}
     </main>
   );
 }

@@ -23,5 +23,12 @@ service cloud.firestore {
               || request.auth.uid == get(/databases/$(database)/documents/games/$(code)).data.hostUid);
       }
     }
+
+    // Key for the encrypted betting-line files on the Prop lab page. The doc is
+    // { key: "<base64>", uids: ["<firebase uid>", ...] }; only listed uids can read it, nobody can write from the client.
+    match /private/{docId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.uids;
+      allow write: if false;
+    }
   }
 }
