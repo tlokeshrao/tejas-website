@@ -9,7 +9,7 @@ import run from "../experiments/propsEngine";
 import "../experiments/props.css";
 import { useTitle } from "../useTitle";
 import { useAuth } from "../auth/AuthContext";
-import { fetchLines, type Lines } from "../experiments/unlock";
+import { fetchExtra, type Extra } from "../experiments/unlock";
 
 type Row = Record<string, string | null>;
 
@@ -62,7 +62,7 @@ function makeDash(root: HTMLElement, sources: Record<string, unknown>) {
   };
 }
 
-function PropsLabBody({ lines }: { lines: Lines | null }) {
+function PropsLabBody({ extra }: { extra: Extra | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -80,7 +80,7 @@ function PropsLabBody({ lines }: { lines: Lines | null }) {
         const sources: Record<string, unknown> = {};
         FILES.forEach((n, i) => {
           const id = n.replace(/\.\w+$/, "");
-          const text = lines && id in lines ? lines[id as keyof Lines] : texts[i];
+          const text = extra && id in extra ? extra[id as keyof Extra] : texts[i];
           sources[id] = n.endsWith(".json") ? JSON.parse(text) : parseCsv(text);
         });
         const dash = makeDash(root, sources);
@@ -109,14 +109,14 @@ function PropsLabBody({ lines }: { lines: Lines | null }) {
 export default function PropsLabPage() {
   useTitle("Prop lab");
   const { status, user, signInGoogle } = useAuth();
-  const [lines, setLines] = useState<Lines | null>(null);
+  const [extra, setExtra] = useState<Extra | null>(null);
   const uid = user && !user.isGuest ? user.uid : null;
 
   useEffect(() => {
-    setLines(null);
+    setExtra(null);
     if (!uid) return;
     let dead = false;
-    fetchLines().then((l) => { if (!dead) setLines(l); });
+    fetchExtra().then((l) => { if (!dead) setExtra(l); });
     return () => { dead = true; };
   }, [uid]);
 
@@ -129,13 +129,13 @@ export default function PropsLabPage() {
         <p className="muted">Loading the games…</p>
       ) : (
         <>
-          {!lines && (
+          {!extra && (
             <p className="muted">
-              FanDuel lines and prices are hidden on this public page, so line comparisons are blank.{" "}
-              {!uid && <button type="button" className="btn" onClick={() => void signInGoogle()}>Sign in to see them</button>}
+              Some columns are hidden on this public page, so a few comparisons are blank.{" "}
+              {!uid && <button type="button" className="btn" onClick={() => void signInGoogle()}>Sign in to see everything</button>}
             </p>
           )}
-          <PropsLabBody key={lines ? "lines" : "public"} lines={lines} />
+          <PropsLabBody key={extra ? "full" : "public"} extra={extra} />
         </>
       )}
     </main>

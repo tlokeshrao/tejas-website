@@ -1,11 +1,11 @@
-// Splits the Prop lab's betting-line data out of the public site.
+// Splits part of the Prop lab's data out of the public site.
 //
 //   EXPERIMENTS_KEY=<base64 32 bytes> node scripts/protect-experiments.mjs <dir with full games.csv, fd.csv, picks.csv>
 //
 // Writes into public/data/experiments/:
-//   games.csv, picks.csv  copies with the line and price columns blanked
-//   fd.csv                header only (every row is a FanDuel line)
-//   lines.enc             the full three files, gzipped then AES-256-GCM encrypted (12-byte IV first)
+//   games.csv, picks.csv  copies with some columns blanked
+//   fd.csv                header only
+//   extra.enc             the full three files, gzipped then AES-256-GCM encrypted (12-byte IV first)
 // The key never goes in the repo: it lives in Firestore at private/experiments, readable only by listed uids.
 import { createCipheriv, randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
@@ -30,5 +30,5 @@ writeFileSync(out + "picks.csv", strip(full.picks, BLANK.picks));
 writeFileSync(out + "fd.csv", full.fd.split("\n")[0] + "\n");
 const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", key, iv);
 const body = Buffer.concat([c.update(gzipSync(JSON.stringify(full))), c.final()]);
-writeFileSync(out + "lines.enc", Buffer.concat([iv, body, c.getAuthTag()]));
-console.log("wrote stripped games/picks/fd and lines.enc");
+writeFileSync(out + "extra.enc", Buffer.concat([iv, body, c.getAuthTag()]));
+console.log("wrote trimmed games/picks/fd and extra.enc");
