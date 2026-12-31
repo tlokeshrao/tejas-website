@@ -484,40 +484,66 @@ const drawG = () => ['accgrid', 'corrnote', 'corrgrid', 'swingnote', 'swingdots'
 document.querySelectorAll('[data-w]').forEach(e => e.addEventListener('change', () => { W[e.dataset.w] = e.value; if (e.dataset.w === 'x') dash.draw('accgrid'); else drawG(); }));
 document.querySelectorAll('#pp-v2').forEach(e => e.addEventListener('change', () => { V2.y = e.value; dash.draw('swingnote'); dash.draw('swingdots'); }));
 
-// ---- every prediction against the point spread
-const SP = {who: 'med', y: 'gap', stat: 're', pos: '', season: 0, top: '', team: '', opp: '', find: '', po: '', ro: '', pd: '', rd: '', ot: '', dt: '', wks: '4', by: 'team'}, PY = {gap: ['Our number minus ', 'gap'], act: ['Actual minus ', 'act'], miss: ['Actual minus our number', 'miss']};
+// ---- every prediction against the result
+const SP = {who: 'med', box: 'link', spr: '', stat: 're', pos: '', season: 0, top: '', team: '', opp: '', find: '', po: '', ro: '', pd: '', rd: '', ot: '', dt: '', wks: '4', by: 'team'};
 const bar = r => SP.who === 'med' ? r.med : r.line, pok = r => SP.who === 'med' ? callOk(r) : lineOk(r), barName = () => SP.who === 'med' ? 'his normal game' : 'the line';
-const plab = () => SP.y === 'miss' ? PY.miss[0] : PY[SP.y][0] + barName();
 const QF = ['po', 'ro', 'pd', 'rd'], QL = {po: ['Top 8 pass offense', '2nd quarter', '3rd quarter', 'Bottom 8 pass offense'], ro: ['Top 8 run offense', '2nd quarter', '3rd quarter', 'Bottom 8 run offense'], pd: ['Top 8 pass defense', '2nd quarter', '3rd quarter', 'Bottom 8 pass defense'], rd: ['Top 8 run defense', '2nd quarter', '3rd quarter', 'Bottom 8 run defense'], ot: ['Heating up most', 'A little better', 'A little worse', 'Cooling off most'], dt: ['Tightening most', 'A little better', 'A little worse', 'Loosening most']};
 const quart = (r, k) => r[k] === null ? null : k === 'ot' || k === 'dt' ? r[k] : Math.ceil(r[k] / 8);
 const WKS = [[1, 3], [4, 6], [7, 9], [10, 12], [13, 15], [16, 18]], wkg = r => WKS.findIndex(([, b]) => r.week <= b);
 const sfit = r => (!SP.wks || (SP.wks === '4' ? r.week > 3 : wkg(r) === SP.wks.slice(1) - 0)) && (!SP.team || r.team === SP.team) && (!SP.opp || r.opp === SP.opp) && [...QF, 'ot', 'dt'].every(k => !SP[k] || quart(r, k) === +SP[k]) && (!SP.find.trim() || plain(people().get(r.id).name).includes(plain(SP.find).trim()));
-const pdots = () => { const G = games(); return G && people() ? G.filter(r => (SP.who === 'med' ? scored(r) : lined(r)) && r.spread !== null && pick({...SP, call: ''}, r) && sfit(r) && (!SP.top || (SP.who === 'med' ? sure(r) >= 65 : edge(r) >= 3))).map(r => ({r, x: r.spread, y: SP.y === 'gap' ? r.exp - bar(r) : SP.y === 'act' ? r.act - bar(r) : r.act - r.exp, ok: +pok(r)})) : null; };
+// ---- how our predictions track results: by spread (matrix), then dot by dot
+const spreadOk = r => !SP.spr || (SP.spr === 'fav' ? r.spread > 0 : SP.spr === 'dog' ? r.spread < 0 : SP.spr === 'big' ? Math.abs(r.spread) >= 6.5 : BY.spread.v(r) === +SP.spr);
+const rowsFor = (F) => { const G = games(); return G && people() ? G.filter(r => (SP.who === 'med' ? scored(r) : lined(r)) && r.spread !== null && pick({...F, call: ''}, r) && sfit(r) && (!SP.top || (SP.who === 'med' ? sure(r) >= 65 : edge(r) >= 3))).map(r => ({r, x: r.exp - bar(r), y: r.act - bar(r), ok: +pok(r)})) : null; };
+const pdots = () => rowsFor(SP)?.filter(q => spreadOk(q.r)) ?? null;
+const f2 = v => v.toFixed(2).replace('-', '−'), linkOf = d => corr(d.map(q => q.x), d.map(q => q.y)), MATMIN = 30;
+function matrix() {
+  const d = rowsFor({...SP, stat: '', pos: ''}); if (!d) return null; const right = SP.box === 'right', val = t => right ? d3.mean(t, q => q.ok) : linkOf(t);
+  return PAIRS.map(([pos, stat]) => {
+    const row = d.filter(q => q.r.stat === stat && people().get(q.r.id).position === pos), by = d3.group(row, q => BY.spread.v(q.r));
+    const cells = d3.range(7).map(i => { const c = by.get(i) ?? []; if (c.length < MATMIN) return {i, n: c.length, v: null}; const v = val(c), rest = row.filter(q => BY.spread.v(q.r) !== i), w = rest.length >= MATMIN ? val(rest) : null, p = d3.mean(row, q => q.ok);
+      const z = w === null ? 0 : right ? (v - w) / Math.sqrt(p * (1 - p) * (1 / c.length + 1 / rest.length)) : (Math.atanh(v) - Math.atanh(w)) / Math.sqrt(1.06 / (c.length - 3) + 1.06 / (rest.length - 3)); return {i, n: c.length, v, odd: Math.abs(z) > 1.96}; });
+    return {pos, stat, cells: [...cells, {i: '', n: row.length, v: row.length < MATMIN ? null : val(row)}]};
+  });
+}
+const MSTAT = {p: 'passing', ru: 'rushing', re: 'receiving yards', c: 'catches'}, MH = [['Underdog', '10+'], ['Underdog', '6.5 to 9.5'], ['Underdog', '3 to 6'], ['Close game', 'within 2.5'], ['Favored', '3 to 6'], ['Favored', '6.5 to 9.5'], ['Favored', '10+'], ['Any', 'spread']];
+dash.draw('mathead', el => { const tr = d3.select(el); tr.selectAll('*').remove(); tr.append('th').attr('class', 'l').text('Stat'); MH.forEach(([a, b]) => { const h = tr.append('th'); h.append('span').text(a); h.append('small').style('display', 'block').text(b); }); });
+dash.draw('matnote', el => {
+  const M = matrix(); if (!M) return void (el.textContent = ''); const C = M.flatMap(m => m.cells.slice(0, 7)).filter(c => c.v !== null), odd = C.filter(c => c.odd).length, all = M.map(m => m.cells[7].v).filter(v => v !== null), b = SP.who === 'med' ? 'his normal game' : 'the line';
+  if (C.length < 5) return void (el.textContent = 'Too few predictions with these filters to compare spreads. Loosen one.');
+  const lo = d3.min(all), hi = d3.max(all), say = SP.box === 'right' ? `Across every spread we’re right ${Math.round(100 * lo)} to ${Math.round(100 * hi)}% of the time against ${b}, depending on the stat.` : hi < 0.2 ? `How far we are from ${b} says little about how far he lands from it (${f2(lo)} to ${f2(hi)} by stat).` : `The further we are from ${b}, the further he tends to land the same way (${f2(lo)} to ${f2(hi)} by stat).`;
+  el.textContent = `${say} ${odd ? `${odd} of ${C.length} boxes, marked ✱, ${odd === 1 ? 'differs' : 'differ'}` : `None of the ${C.length} boxes differ`} from the rest of their row by more than luck usually gives. Luck alone would mark about ${Math.max(1, Math.round(C.length * 0.05))}.`;
+});
+dash.draw('matgrid', el => {
+  const M = matrix(); el.replaceChildren(); if (!M) return; const right = SP.box === 'right';
+  for (const m of M) {
+    const tr = d3.select(el).append('tr'), name = `${m.pos} ${MSTAT[m.stat]}`; tr.append('td').attr('class', 'l').append('b').text(name);
+    for (const c of m.cells) {
+      const td = tr.append('td').attr('class', 'h'); if (c.v === null) { td.append('span').text('—'); td.append('small').text(c.n ? 'only ' + c.n : 'none'); continue; }
+      const s = right ? (c.v - 0.5) * 2.6 : c.v * 1.5, t = right ? Math.round(100 * c.v) + '%' : f2(c.v); td.style('background', `color-mix(in srgb, var(${s > 0 ? '--c0' : '--c1'}) ${Math.min(60, Math.abs(s) * 100).toFixed(0)}%, var(--color-panel))`);
+      const on = SP.stat === m.stat && SP.pos === m.pos && SP.spr === String(c.i);
+      td.append('button').attr('type', 'button').attr('class', 'pp-cell').attr('aria-pressed', on).attr('aria-label', `${name}, ${MH[c.i === '' ? 7 : c.i].join(' ')}: ${t}, ${c.n} predictions. Show these in the graph.`).text(t + (c.odd ? ' ✱' : '')).on('click', () => { Object.assign(SP, on ? {stat: '', pos: '', spr: ''} : {stat: m.stat, pos: m.pos, spr: String(c.i)}); document.querySelectorAll('[data-sp]').forEach(e => { e.value = String(SP[e.dataset.sp]); }); drawS(); }); td.append('small').text(num(c.n));
+    }
+  }
+});
+dash.draw('dothead', el => { const s = [SP.pos, SP.stat ? NAME[SP.stat].toLowerCase() : ''].filter(Boolean).join(' '), sp = SP.spr === '' ? '' : {fav: 'favored', dog: 'underdog', big: 'spread of 6.5 or more'}[SP.spr] ?? WX.spread.lab[+SP.spr].toLowerCase(); el.textContent = `What we expected against what he did${s || sp ? ': ' + [s, sp].filter(Boolean).join(', ') : ''}`; });
 dash.draw('spreadnote', el => {
-  const d = pdots(); if (!d) return el.replaceChildren(); if (!d.length) return void (el.textContent = 'No predictions match these filters.'); if (d.length < 30) return void (el.textContent = `${d.length} predictions, ${pc(d3.sum(d, q => q.ok), d.length)} right. Too few to look for a link.`);
-  const c = corr(d.map(q => q.x), d.map(q => q.y)), k = corr(d.map(q => q.x), d.map(q => q.ok)), f = v => v.toFixed(2).replace('-', '−'), say = v => Math.abs(v) < Math.max(0.1, 1.96 / Math.sqrt(d.length)) ? 'no real link' : Math.abs(v) < 0.25 ? 'a weak link' : 'a clear link';
-  el.textContent = `${num(d.length)} predictions, ${pc(d3.sum(d, q => q.ok), d.length)} right. Spread and height: ${say(c)} (${f(c)}). Spread and being right: ${say(k)} (${f(k)}).`;
+  const d = pdots(); if (!d) return void (el.textContent = ''); if (!d.length) return void (el.textContent = 'No predictions match these filters.'); const base = `${num(d.length)} predictions, ${pc(d3.sum(d, q => q.ok), d.length)} right.`, b = SP.who === 'med' ? 'his normal game' : 'the line';
+  if (d.length < 50) return void (el.textContent = base + ' Too few to look for a link.');
+  const s = [...d].sort((p, q) => p.x - q.x), k = Math.floor(d.length / 5), up = a => pc(d3.sum(a, q => +(q.y > 0)), a.length);
+  el.textContent = `${base} Among the fifth where our number was highest against ${b}, ${up(s.slice(-k))} beat it. Among the lowest fifth, ${up(s.slice(0, k))} did. The link is ${f2(linkOf(d))}, where 0 is none and 1 is perfect.`;
 });
 dash.draw('spreaddots', el => {
   const d = pdots(); if (!d) return; const w = el.clientWidth; if (!w) return; el.replaceChildren(); if (!d.length) return;
-  const phone = w < 520, H = phone ? 430 : Math.min(540, Math.max(420, w * 0.5)), m = {t: 66, r: 12, b: 46, l: 42}, top = d3.max(d, q => Math.abs(q.x)) + 0.5, x = d3.scaleLinear([-top, top], [m.l, w - m.r]), y = d3.scaleLinear(d3.extent(d, q => q.y), [H - m.b, m.t]).nice(), sg = t => t > 0 ? '+' + t : String(t).replace('-', '−');
-  const svg = d3.select(el).append('svg').attr('width', w).attr('height', H).attr('role', 'img'), txt = (tx, ty, a, t, c) => svg.append('text').attr('class', c || null).attr('x', tx).attr('y', ty).attr('text-anchor', a).text(t);
+  const phone = w < 520, H = phone ? 400 : Math.min(520, Math.max(420, w * 0.48)), m = {t: 30, r: 14, b: 48, l: 44}, q = (k, a) => d3.quantile(d.map(v => v[k]).sort(d3.ascending), a), few = d.length < 200, x = d3.scaleLinear([Math.min(0, q('x', few ? 0 : 0.002)), Math.max(0, q('x', few ? 1 : 0.998))], [m.l, w - m.r]).nice().clamp(true), y = d3.scaleLinear([Math.min(0, q('y', few ? 0 : 0.002)), Math.max(0, q('y', few ? 1 : 0.995))], [H - m.b, m.t]).nice().clamp(true), sg = t => t > 0 ? '+' + t : String(t).replace('-', '−'), b = barName(), unit = SP.stat === 'c' ? 'catches' : SP.stat ? 'yards' : 'yards or catches';
+  const svg = d3.select(el).append('svg').attr('width', w).attr('height', H).attr('role', 'img').attr('aria-label', `Our number minus ${b} across, his result minus ${b} up, for ${d.length} predictions.`), txt = (tx, ty, a, t, c) => svg.append('text').attr('class', c || null).attr('x', tx).attr('y', ty).attr('text-anchor', a).text(t);
   for (const t of y.ticks(6)) { svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t ? 'var(--cds-chart-grid)' : 'var(--color-fg-muted)'); txt(m.l - 6, y(t) + 4, 'end', sg(t)); }
-  for (const t of [-14, -10, -7, -3, 0, 3, 7, 10, 14]) if (Math.abs(t) < top) txt(x(t), H - m.b + 17, 'middle', Math.abs(t));
-  txt(m.l, H - 6, 'start', phone ? '← Underdog by' : '← His team is the underdog by'); txt(w - m.r, H - 6, 'end', phone ? 'Favored by →' : 'His team is favored by →'); txt(4, 14, 'start', plab() + ({c: ', catches', '': ', yards or catches'}[SP.stat] ?? ', yards'));
-  // share right in each of the spread groups, over the dots
-  const cut = [-99, -9.75, -6.25, -2.75, 2.75, 6.25, 9.75, 99], mid = [], bands = d3.range(7).map(i => d.filter(q => q.x > cut[i] && q.x <= cut[i + 1]));
-  txt(4, 36, 'start', phone ? 'Right:' : 'Right:');
-  bands.forEach((b, i) => {
-    const l = x(Math.max(-top, cut[i])), h = x(Math.min(top, cut[i + 1])); if (h <= l) return; if (i) svg.append('line').attr('x1', l).attr('x2', l).attr('y1', 24).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-grid)').attr('stroke-dasharray', '3 3');
-    const c = (l + h) / 2; if (b.length >= 20) { txt(c, 38, 'middle', pc(d3.sum(b, q => q.ok), b.length), 'b'); mid.push([c, y(d3.median(b, q => q.y))]); } else txt(c, 38, 'middle', '—'); txt(c, 54, 'middle', phone ? b.length : 'of ' + b.length);
-  });
-  const tip = tipBox(el), pp = people(), jit = r => ((r.id * 37 + r.week * 101 + r.season * 13) % 100 / 100 - 0.5) * 0.44;
-  svg.append('g').selectAll('circle').data(d).join('circle').attr('class', 'pt').attr('cx', q => x(q.x + jit(q.r))).attr('cy', q => y(q.y)).attr('r', phone ? 2.5 : 3.5).style('fill', q => `var(${q.ok ? '--c0' : '--c1'})`).attr('fill-opacity', d.length > 1200 ? 0.4 : 0.55)
-    .on('pointerenter pointerdown', (e, q) => placeTip(tip, w, x(q.x), `${pp.get(q.r.id).name}, ${pp.get(q.r.id).position}\n${q.x ? (q.x > 0 ? 'Favored by ' : 'Underdog by ') + Math.abs(q.x) : 'Even game'}\n${story(q.r)}`, Math.min(Math.max(0, y(q.y) - 60), H - 210))).on('pointerleave', e => { if (e.pointerType === 'mouse') tip.attr('hidden', true); });
-  svg.append('path').attr('d', d3.line()(mid)).attr('fill', 'none').style('stroke', 'var(--color-panel)').attr('stroke-width', 5).attr('pointer-events', 'none');
-  svg.append('path').attr('d', d3.line()(mid)).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 2).attr('pointer-events', 'none');
-  svg.attr('aria-label', `${plab()} by point spread for ${d.length} predictions. ${bands.map((b, i) => `${WX.spread.lab[i]}: ${pc(d3.sum(b, q => q.ok), b.length)} right of ${b.length}`).join(', ')}`);
+  for (const t of x.ticks(phone ? 5 : 9)) { svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', t ? 'var(--cds-chart-grid)' : 'var(--color-fg-muted)'); txt(x(t), H - m.b + 17, 'middle', sg(t)); }
+  txt(4, 14, 'start', `↑ What he did, minus ${b}, in ${unit}`); txt(w - m.r, H - 6, 'end', `What we expected, minus ${b} →`);
+  const tip = tipBox(el), pp = people(), jit = r => SP.stat === 'c' ? ((r.id * 37 + r.week * 101 + r.season * 13) % 100 / 100 - 0.5) * 0.4 : 0;
+  svg.append('g').selectAll('circle').data(d).join('circle').attr('class', 'pt').attr('cx', v => x(v.x)).attr('cy', v => y(v.y + jit(v.r))).attr('r', phone ? 2.5 : 3.5).style('fill', v => `var(${v.ok ? '--c0' : '--c1'})`).attr('fill-opacity', d.length > 1200 ? 0.35 : 0.55)
+    .on('pointerenter pointerdown', (e, v) => placeTip(tip, w, x(v.x), `${pp.get(v.r.id).name}, ${pp.get(v.r.id).position}\n${v.r.spread ? (v.r.spread > 0 ? 'Favored by ' : 'Underdog by ') + Math.abs(v.r.spread) : 'Even game'}\n${story(v.r)}`, Math.min(Math.max(0, y(v.y) - 60), H - 210))).on('pointerleave', e => { if (e.pointerType === 'mouse') tip.attr('hidden', true); });
+  if (d.length < 50) return; const s = [...d].sort((p, v) => p.x - v.x), n = d.length < 200 ? 5 : 8, mid = d3.range(n).map(i => { const g = s.slice(Math.floor(i * s.length / n), Math.floor((i + 1) * s.length / n)); return [x(d3.median(g, v => v.x)), y(d3.median(g, v => v.y))]; });
+  for (const [c, k] of [['--color-panel', 6], ['--color-fg', 2.5]]) svg.append('path').attr('d', d3.line()(mid)).attr('fill', 'none').style('stroke', `var(${c})`).attr('stroke-width', k).attr('pointer-events', 'none');
 });
 // the same predictions, split by any one thing
 const teamRow = v => ({k: v, lab: v}), BY = {
@@ -540,12 +566,12 @@ dash.draw('split', el => {
   const show = z.length > 40 ? [...z.slice(0, 15), null, ...z.slice(-15)] : z;
   for (const x of show) { const tr = d3.select(el).append('tr'); if (!x) { tr.append('td').attr('class', 'l').attr('colspan', 4).text(`${z.length - 30} more in between`); continue; } const p = x.ok / x.n, se = 1.96 * Math.sqrt(p * (1 - p) / x.n); tr.append('td').attr('class', 'l').append('b').text(x.lab); two(tr.append('td'), pc(x.ok, x.n), `${Math.max(0, 100 * (p - se)).toFixed(0)} to ${Math.min(100, 100 * (p + se)).toFixed(0)}%`); tr.append('td').text(num(x.n)); tr.append('td').text(pc(x.up, x.n)); }
 });
-const drawS = () => ['spreadnote', 'spreaddots', 'splitnote', 'split'].forEach(n => dash.draw(n));
+const drawS = () => ['matnote', 'matgrid', 'dothead', 'spreadnote', 'spreaddots', 'splitnote', 'split'].forEach(n => dash.draw(n));
 dash.draw('upname', el => { el.textContent = SP.who === 'med' ? 'He beat normal' : 'He beat the line'; });
 dash.draw('teamopts', el => { const G = games(); if (!G) return; const v = el.value; el.replaceChildren(new Option('All', ''), ...[...new Set(G.map(r => r.team))].sort().map(t => new Option(t, t))); el.value = v; });
 dash.draw('nameopts', el => { const pp = people(), G = games(); if (!pp || !G) return; const s = new Set(G.filter(r => r.core === 1).map(r => r.id)); el.replaceChildren(...[...pp.values()].filter(p => s.has(p.id)).map(p => p.name).sort().map(n => new Option(n, n))); });
-document.querySelectorAll('[data-sp]').forEach(e => e.addEventListener(e.type === 'search' ? 'input' : 'change', () => { const k = e.dataset.sp; SP[k] = k === 'season' ? +e.value : e.value; if (k === 'by') { dash.draw('splitnote'); dash.draw('split'); } else drawS(); }));
-document.querySelectorAll('#pp-clear').forEach(b => b.addEventListener('click', () => { for (const k of ['pos', 'top', 'team', 'opp', 'find', 'stat', ...QF, 'ot', 'dt']) SP[k] = ''; SP.season = 0; SP.wks = '4'; document.querySelectorAll('[data-sp]').forEach(e => { e.value = String(SP[e.dataset.sp]); }); drawS(); }));
+document.querySelectorAll('[data-sp]').forEach(e => e.addEventListener(e.type === 'search' ? 'input' : 'change', () => { const k = e.dataset.sp; SP[k] = k === 'season' ? +e.value : e.value; if (k === 'by') { dash.draw('splitnote'); dash.draw('split'); } else if (k === 'box') { dash.draw('matnote'); dash.draw('matgrid'); } else drawS(); }));
+document.querySelectorAll('#pp-clear').forEach(b => b.addEventListener('click', () => { for (const k of ['pos', 'spr', 'top', 'team', 'opp', 'find', 'stat', ...QF, 'ot', 'dt']) SP[k] = ''; SP.season = 0; SP.wks = '4'; document.querySelectorAll('[data-sp]').forEach(e => { e.value = String(SP[e.dataset.sp]); }); drawS(); }));
 
 // ---- everyone in one week
 const B = {week: null, pos: '', stat: '', call: '', conf: 0, sort: 'conf', find: ''}, wk = r => r.season * 100 + r.week;
