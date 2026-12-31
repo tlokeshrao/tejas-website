@@ -4,6 +4,7 @@
 //
 // Writes into public/data/experiments/:
 //   games.csv, picks.csv  copies with some columns blanked
+//   ticks.csv             without the rows built from the blanked columns (first column "line")
 //   fd.csv                header only
 //   extra.enc             the full three files, gzipped then AES-256-GCM encrypted (12-byte IV first)
 // The key never goes in the repo: it lives in Firestore at private/experiments, readable only by listed uids.
@@ -24,9 +25,10 @@ function strip(text, cols) {
   return lines.map((l, n) => { if (n === 0 || !l) return l; const f = split(l); if (f.length !== head.length) throw new Error("bad row " + n); idx.forEach((i) => (f[i] = "")); return f.join(","); }).join("\n");
 }
 
-const full = Object.fromEntries(["games", "fd", "picks"].map((n) => [n, readFileSync(`${src}/${n}.csv`, "utf8")]));
+const full = Object.fromEntries(["games", "fd", "picks", "ticks"].map((n) => [n, readFileSync(`${src}/${n}.csv`, "utf8")]));
 writeFileSync(out + "games.csv", strip(full.games, BLANK.games));
 writeFileSync(out + "picks.csv", strip(full.picks, BLANK.picks));
+writeFileSync(out + "ticks.csv", full.ticks.split("\n").filter((l, n) => n === 0 || !l.startsWith("line,")).join("\n"));
 writeFileSync(out + "fd.csv", full.fd.split("\n")[0] + "\n");
 const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", key, iv);
 const body = Buffer.concat([c.update(gzipSync(JSON.stringify(full))), c.final()]);

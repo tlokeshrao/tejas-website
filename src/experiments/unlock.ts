@@ -3,7 +3,7 @@ import { getFirebaseApp } from "../firebase";
 
 // Some data ships encrypted (public/data/experiments/extra.enc). The key sits in Firestore at
 // private/experiments and the rules only let listed uids read it, so signed-out visitors can't open the file.
-export type Extra = { games: string; fd: string; picks: string };
+export type Extra = { games: string; fd: string; picks: string; ticks: string };
 
 const b64 = (s: string) => Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0));
 
