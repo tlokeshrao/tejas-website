@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { extent, max, mean, min, range, sum } from "d3-array";
-import { scaleBand, scaleLinear } from "d3-scale";
-import { select } from "d3-selection";
+import { ascending, extent, group, max, mean, median, min, quantile, range, rollup, sum } from "d3-array";
+import { line } from "d3-shape";
+import { scaleBand, scaleLinear, scalePoint } from "d3-scale";
+import { pointer, select } from "d3-selection";
 import markup from "../experiments/props.html?raw";
 import run from "../experiments/propsEngine";
 import "../experiments/props.css";
@@ -33,10 +34,12 @@ function parseCsv(text: string): Row[] {
   });
 }
 
-const d3 = { extent, max, mean, min, range, sum, scaleBand, scaleLinear, select };
+const FILES = ["games.csv", "people.csv", "badday.csv", "check.csv", "fd.csv", "findings.csv", "history.csv", "picks.csv", "reasons.csv", "tickall.csv", "ticks.csv", "written.json"];
+
+const d3 = { ascending, extent, group, line, max, mean, median, min, pointer, quantile, range, rollup, scaleBand, scaleLinear, scalePoint, select, sum };
 
 // Just enough of the Claude dashboard runtime for the ported script.
-function makeDash(root: HTMLElement, sources: Record<string, Row[]>) {
+function makeDash(root: HTMLElement, sources: Record<string, unknown>) {
   const calcs: Record<string, { inputs: string[]; fn: (...a: unknown[]) => unknown; value?: unknown }> = {};
   const draws: Record<string, (el: HTMLElement) => void> = {};
   return {
@@ -69,11 +72,13 @@ export default function PropsLabPage() {
     let onResize: (() => void) | null = null;
     (async () => {
       try {
-        const [g, p] = await Promise.all(
-          ["games", "people"].map((n) => fetch(`/data/experiments/${n}.csv`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(n); return r.text(); })),
+        const texts = await Promise.all(
+          FILES.map((n) => fetch(`/data/experiments/${n}`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(n); return r.text(); })),
         );
         if (dead) return;
-        const dash = makeDash(root, { games: parseCsv(g), people: parseCsv(p) });
+        const sources: Record<string, unknown> = {};
+        FILES.forEach((n, i) => { sources[n.replace(/\.\w+$/, "")] = n.endsWith(".json") ? JSON.parse(texts[i]) : parseCsv(texts[i]); });
+        const dash = makeDash(root, sources);
         run(dash, d3, root);
         dash.drawAll();
         setState("ready");
