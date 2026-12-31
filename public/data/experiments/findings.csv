@@ -1,0 +1,49 @@
+id,name,team,stat,season,week,exp,push
+3,Josh Allen,BUF,p,2026,17,233.0,up
+9,Joe Burrow,CIN,p,2026,17,266.0,up
+19,George Pickens,DAL,c,2026,17,5.3,up
+19,George Pickens,DAL,re,2026,17,68.0,up
+21,CeeDee Lamb,DAL,c,2026,17,5.9,up
+21,CeeDee Lamb,DAL,re,2026,17,72.0,up
+22,James Cook,BUF,ru,2026,17,94.0,up
+38,D'Andre Swift,CHI,ru,2026,17,48.0,down
+61,Juwan Johnson,NO,c,2026,17,2.4,down
+61,Juwan Johnson,NO,re,2026,17,24.0,down
+64,AJ Barner,SEA,c,2026,17,2.7,up
+68,Braelon Allen,NYJ,ru,2026,17,56.0,down
+83,Rome Odunze,CHI,c,2026,17,3.5,down
+83,Rome Odunze,CHI,re,2026,17,49.0,down
+90,Jayden Daniels,WAS,p,2026,17,196.0,down
+105,Brenton Strange,JAX,c,2026,17,2.6,up
+105,Brenton Strange,JAX,re,2026,17,27.0,up
+112,Luther Burden III,CHI,c,2026,17,4.3,down
+118,Matthew Stafford,LA,p,2026,17,218.0,down
+132,Mark Andrews,BAL,c,2026,17,2.8,up
+132,Mark Andrews,BAL,re,2026,17,20.0,up
+136,Harrison Wallace III,ARI,c,2026,17,4.3,up
+136,Harrison Wallace III,ARI,re,2026,17,49.0,up
+140,Jalen Coker,CAR,c,2026,17,3.8,up
+163,Rashee Rice,KC,c,2026,17,4.0,up
+163,Rashee Rice,KC,re,2026,17,42.0,up
+171,Stefon Diggs,WAS,c,2026,17,3.5,down
+171,Stefon Diggs,WAS,re,2026,17,37.0,down
+180,Elic Ayomanor,TEN,c,2026,17,2.6,up
+180,Elic Ayomanor,TEN,re,2026,17,33.0,up
+186,Dylan Sampson,CLE,ru,2026,17,21.0,up
+193,Woody Marks,HOU,ru,2026,17,43.0,up
+205,Tre Tucker,LV,re,2026,17,32.0,down
+206,Jordyn Tyson,NO,c,2026,17,3.9,up
+206,Jordyn Tyson,NO,re,2026,17,40.0,up
+209,Brian Robinson,ATL,ru,2026,17,25.0,up
+229,Kaelon Black,SF,ru,2026,17,25.0,down
+245,Adonai Mitchell,NYJ,re,2026,17,19.0,up
+249,Devaughn Vele,NO,c,2026,17,2.4,up
+249,Devaughn Vele,NO,re,2026,17,25.0,up
+267,Mike Washington Jr.,LV,ru,2026,17,35.0,up
+272,Ryan Flournoy,DAL,c,2026,17,2.5,up
+272,Ryan Flournoy,DAL,re,2026,17,28.0,up
+281,Xavier Restrepo,TEN,c,2026,17,2.8,up
+281,Xavier Restrepo,TEN,re,2026,17,25.0,up
+283,Kalif Raymond,CHI,c,2026,17,2.4,down
+283,Kalif Raymond,CHI,re,2026,17,23.0,down
+340,Xavier Worthy,KC,c,2026,17,1.5,up
